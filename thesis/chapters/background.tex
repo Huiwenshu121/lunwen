@@ -1,0 +1,169 @@
+% !TeX root = ../main.tex
+
+\chapter{相关背景}
+
+本章介绍本文所依赖的技术背景和相关工作。为了使后续方法章节更加清晰，本章先讨论自动驾驶仿真和路网图生成的任务需求，再介绍扩散模型与潜空间扩散模型，最后说明 Scenario Dreamer 的基本框架及其与本文工作的关系。
+
+\section{自动驾驶仿真与场景生成}
+
+自动驾驶仿真的目标是在计算环境中复现道路结构、交通参与者状态和多主体交互过程，使规划器、控制器或学习型策略能够在安全可控的环境中接受训练和评估。按照场景来源划分，自动驾驶仿真大致可以分为人工构建、日志回放、数据驱动重建和生成式仿真几类。
+
+人工构建仿真器通常提供高自由度的地图编辑、车辆动力学和传感器模拟能力，适合工程调试和封闭测试。然而，高质量地图和交通规则需要人工维护，场景规模扩展速度有限。日志回放方法直接使用真实采集的道路和轨迹，能够较好保留真实交通分布，但它只能复现已有数据。若需要测试新的道路拓扑、长距离路线或稀有危险场景，日志回放往往缺少足够灵活性。数据驱动重建方法利用真实数据构建可交互仿真环境，例如 Waymax 和 GPUDrive 等平台强调高吞吐量、多主体和学习算法接口\cite{gulino2023waymax,eugene2024gpudrive}。这些系统提升了自动驾驶研究的实验效率，但仍受到真实日志覆盖范围的限制。
+
+生成式仿真进一步尝试学习真实交通场景的分布，并生成新的道路和交通参与者配置。与固定日志相比，生成模型可以采样新的组合；与规则程序化生成相比，生成模型可以从真实数据中学习道路几何和交通布局的统计规律。SLEDGE 将道路和 agent 结构编码为图像式表示，并使用扩散模型生成交通场景\cite{chitta2024sledge}。DriveSceneGen 也面向真实驾驶场景生成，使用生成模型构造多样化交通环境\cite{sun2024drivescenegen}。这些工作说明扩散模型适合复杂场景分布建模，但也暴露了栅格化表示、拓扑后处理和条件控制等方面的问题。
+
+\section{路网图表示与生成任务}
+
+路网图是自动驾驶场景中的核心结构。一个局部路网通常可以由若干道路中心线和它们之间的拓扑关系表示。中心线描述几何形状，拓扑关系描述车道之间的前驱、后继、左邻、右邻等连接。对于规划器而言，路网图影响可行驶方向、路线选择、车辆交互以及碰撞风险。因此，生成的路网图不仅要几何平滑，还要拓扑连贯。
+
+早期生成方法常把道路地图栅格化为 BEV 图像，再用图像生成模型或图像分割模型处理。这种表示的优点是可以复用成熟的卷积网络或图像扩散模型；缺点是道路中心线和车辆框本质上是稀疏几何元素，栅格图中存在大量空像素，计算资源并未集中在真实结构上。此外，栅格输出还需要通过后处理转换回向量道路，这一步可能引入断裂、重复和连接关系错误。SLEDGE 等工作在栅格生成后仍需要向量化和拓扑恢复过程，这说明表示方式会影响最终生成质量。
+
+向量化表示直接把车道中心线、车辆状态和连接关系作为结构化 token 建模。VectorNet 等工作表明，道路和交通参与者可以用 polyline token 表示，并通过图神经网络或 Transformer 捕获局部和全局关系\cite{gao2020vectornet}。对于路网图生成，向量化表示的优势在于每个 token 对应一个有意义的道路或 agent 元素，模型参数可以集中处理真实结构；同时，车道之间的连接关系也可以作为显式监督目标。缺点是集合结构存在排列不确定性，不同 token 顺序可能对应同一个场景，这会给扩散模型的噪声预测带来挑战。PolyDiffuse 等集合扩散工作讨论了类似的排列歧义问题\cite{chen2023polydiffuse}。
+
+本文关注的任务不是完整从零生成所有道路，而是条件路网图生成。给定一个局部区域作为上下文，模型需要在其余区域生成新的 lane 和 agent，使新生成结构与上下文边界一致。这类任务接近图像中的 inpainting，但道路中心线是向量结构，不能简单套用像素掩码。条件区域如何定义、跨边界车道如何处理、模型如何在去噪过程中固定条件 token，都是条件路网图生成必须解决的问题。
+
+\section{扩散模型与潜空间扩散模型}
+
+扩散模型是一类通过逐步加噪和逐步去噪进行生成建模的方法。DDPM 将数据分布逐渐扰动为高斯噪声，再训练神经网络预测每个噪声级别下的噪声或干净样本，从而在采样时从随机噪声反向生成数据\cite{ho2020ddpm}。相比生成对抗网络，扩散模型训练较稳定；相比自回归模型，扩散模型适合高维连续数据并能表达复杂多模态分布。近年来，扩散模型被广泛用于图像、视频、三维结构和世界模型生成。
+
+潜空间扩散模型先用自动编码器把原始数据压缩到较低维潜空间，再在潜空间中训练扩散模型\cite{rombach2021ldm}。这样可以显著降低扩散模型处理的数据维度，提高训练和采样效率。对于自动驾驶场景，原始数据可能包含多个 agent、多个 lane 以及连接关系，直接在数据空间扩散会遇到维度变化、拓扑约束和排列不确定性等问题。将场景编码为结构化 latent 后，扩散模型可以在更紧凑的表示上学习分布，再由解码器还原为道路中心线和 agent 状态。
+
+Transformer 架构适合处理可变数量的 token 和长距离依赖\cite{vaswani2017attention}。DiT 将扩散模型中的噪声预测网络替换为 Transformer，并通过时间步 embedding 和条件 embedding 调制网络层\cite{Peebles2022DiT}。在路网图生成中，Transformer 可以分别处理 lane token 和 agent token，并通过 factorized attention 建模车道到车道、车道到 agent、agent 到 agent 的关系。本文所基于的 Scenario Dreamer 即采用类似思路，在自动编码器和潜空间扩散模型中都使用因子化注意力结构。
+
+\section{Scenario Dreamer 基线}
+
+Scenario Dreamer\cite{rowe2025scenariodreamer} 是一个面向自动驾驶规划的生成式仿真框架。它将仿真环境生成分解为初始场景生成和行为模拟两个任务。初始场景生成负责生成局部 BEV 中的 agent 初始状态和道路中心线图；行为模拟则使用数据驱动模型控制交通参与者随时间演化。本文主要关注其中的初始场景生成部分。图 \ref{fig:sd-framework-flow} 根据 Scenario Dreamer 原论文的系统描述重绘了整体流程。
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    node distance=0.75cm and 0.75cm,
+    block/.style={draw, rounded corners=2pt, minimum width=2.8cm, minimum height=1.05cm, align=center, fill=gray!7},
+    gen/.style={block, fill=blue!8, draw=blue!55},
+    sim/.style={block, fill=orange!10, draw=orange!65!black},
+    check/.style={block, fill=green!8, draw=green!50!black},
+    arrow/.style={->, line width=0.55pt}
+  ]
+    \node[block] (data) {真实驾驶数据\\Waymo / nuPlan};
+    \node[block, right=of data] (vector) {向量化表示\\agent 与 lane token};
+    \node[gen, right=of vector] (initial) {初始场景生成\\AE + LDM};
+    \node[gen, right=of initial] (inpaint) {scene inpainting\\局部拼接扩展};
+    \node[sim, right=of inpaint] (behavior) {行为模拟\\CtRL-Sim};
+    \node[check, below=0.75cm of inpaint] (planner) {闭环评测\\规划器 / 强化学习策略};
+
+    \draw[arrow] (data) -- (vector);
+    \draw[arrow] (vector) -- (initial);
+    \draw[arrow] (initial) -- (inpaint);
+    \draw[arrow] (inpaint) -- (behavior);
+    \draw[arrow] (behavior) |- (planner);
+    \draw[arrow] (planner) -| ($(initial.south)+(0,-0.05)$);
+
+    \node[align=center, font=\scriptsize, text width=2.7cm, below=0.2cm of vector] {结构化输入避免\\栅格空像素计算};
+    \node[align=center, font=\scriptsize, text width=2.8cm, above=0.18cm of inpaint] {反复生成局部 tile\\形成更长路线};
+    \node[align=center, font=\scriptsize, text width=2.8cm, above=0.18cm of behavior] {生成静态初始场景后\\再模拟多主体行为};
+  \end{tikzpicture}
+  }
+  \caption{Scenario Dreamer 生成式仿真流程示意}
+  \label{fig:sd-framework-flow}
+\end{figure}
+
+在初始场景生成中，Scenario Dreamer 使用两阶段模型。第一阶段是自动编码器，输入为交通参与者集合 $\mathcal{O}$ 和道路图 $\mathcal{M}$，输出 agent latent 和 lane latent。编码器和解码器都直接处理向量化 token，并显式建模 lane 连接关系。第二阶段是潜空间扩散模型，它根据 agent 数量、lane 数量和场景类型等条件，在 latent 空间采样新的场景。采样后，AE 解码器将 latent 还原为道路中心线、agent 状态和车道连接。图 \ref{fig:sd-ae-ldm-principle} 概括了这一“向量 token $\rightarrow$ 潜变量 $\rightarrow$ 向量场景”的建模路径。
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    node distance=0.75cm and 0.75cm,
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=1.0cm, fill=gray!6},
+    bluebox/.style={box, fill=blue!8, draw=blue!55},
+    redbox/.style={box, fill=red!8, draw=red!55},
+    greenbox/.style={box, fill=green!8, draw=green!50!black},
+    arrow/.style={->, line width=0.55pt}
+  ]
+    \node[box, minimum width=2.9cm] (scene) {向量化场景\\$\mathcal{I}=\{\mathcal{O},\mathcal{M}\}$};
+    \node[bluebox, minimum width=3.0cm, right=of scene] (encoder) {AE Encoder\\因子化注意力};
+    \node[greenbox, minimum width=2.9cm, right=of encoder] (latent) {结构化 latent\\agent / lane};
+    \node[redbox, minimum width=3.0cm, right=of latent] (ldm) {Latent Diffusion\\在潜空间去噪采样};
+    \node[bluebox, minimum width=3.0cm, right=of ldm] (decoder) {AE Decoder\\还原向量元素};
+    \node[box, minimum width=2.9cm, right=of decoder] (output) {生成场景\\中心线 + agent};
+
+    \draw[arrow] (scene) -- (encoder);
+    \draw[arrow] (encoder) -- (latent);
+    \draw[arrow] (latent) -- (ldm);
+    \draw[arrow] (ldm) -- (decoder);
+    \draw[arrow] (decoder) -- (output);
+
+    \node[draw, rounded corners=2pt, fill=white, below=0.55cm of encoder, minimum width=3.0cm, align=center, font=\scriptsize] (fab1) {Lane--Lane\\Lane--Object\\Object--Object};
+    \node[draw, rounded corners=2pt, fill=white, below=0.55cm of ldm, minimum width=3.0cm, align=center, font=\scriptsize] (fab2) {Object--Lane\\Lane--Lane\\Lane--Object\\Object--Object};
+    \draw[arrow] (fab1.north) -- (encoder.south);
+    \draw[arrow] (fab2.north) -- (ldm.south);
+
+    \foreach \x/\c in {-0.45/blue!30, -0.15/blue!30, 0.15/red!25, 0.45/red!25} {
+      \node[draw, rounded corners=1pt, fill=\c, minimum width=0.28cm, minimum height=0.28cm] at ($(scene.north)+( \x,0.18)$) {};
+      \node[draw, rounded corners=1pt, fill=\c, minimum width=0.28cm, minimum height=0.28cm] at ($(latent.north)+( \x,0.18)$) {};
+      \node[draw, rounded corners=1pt, fill=\c, minimum width=0.28cm, minimum height=0.28cm] at ($(output.north)+( \x,0.18)$) {};
+    }
+    \node[font=\scriptsize, above=0.34cm of scene] {lane / agent token};
+  \end{tikzpicture}
+  }
+  \caption{Scenario Dreamer 初始场景生成的两阶段原理示意}
+  \label{fig:sd-ae-ldm-principle}
+\end{figure}
+
+Scenario Dreamer 的一个重要能力是 scene inpainting。原始设定中，模型可在给定已有区域的情况下生成相邻区域，从而支持更大范围地图的拼接。具体而言，训练数据中包含完整场景和被固定边界切分的 partitioned 场景；推理时，模型用已有区域的 latent 作为条件，并在每个去噪步骤中固定这些条件 latent。这一机制使模型能够在一定程度上保持生成道路与已有道路的边界一致性。图 \ref{fig:sd-inpainting-principle} 展示了原始 partition inpainting 的核心思想：已有区域的 token 在去噪过程中作为上下文保持不变，目标区域从噪声逐步生成，并通过解码器还原为相邻道路和 agent。
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.96\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    arrow/.style={->, line width=0.55pt},
+    tile/.style={draw, line width=0.6pt, minimum width=3.2cm, minimum height=4.2cm},
+    latent/.style={draw, rounded corners=2pt, minimum width=1.7cm, minimum height=0.58cm, align=center, font=\scriptsize}
+  ]
+    \node[tile] (fov) {};
+    \fill[blue!12] (fov.south west) rectangle (fov.east |- fov.center);
+    \fill[red!10] (fov.west |- fov.center) rectangle (fov.north east);
+    \draw[line width=0.7pt] (fov.west |- fov.center) -- (fov.east |- fov.center);
+    \node[font=\scriptsize] at ($(fov.center)+(0,1.35)$) {生成区域 $F_P$};
+    \node[font=\scriptsize] at ($(fov.center)+(0,-1.35)$) {条件区域 $F_N$};
+
+    \draw[gray!70, line width=2.8pt] ($(fov.south west)+(0.45,0.05)$) .. controls +(0.25,1.1) and +(-0.2,-1.1) .. ($(fov.north east)+(-0.55,-0.1)$);
+    \draw[gray!70, line width=2.8pt] ($(fov.south east)+(-0.45,0.05)$) .. controls +(-0.6,0.9) and +(0.7,-0.8) .. ($(fov.north west)+(0.55,-0.1)$);
+    \draw[gray!40, dashed, line width=0.8pt] ($(fov.south west)+(0.45,0.05)$) .. controls +(0.25,1.1) and +(-0.2,-1.1) .. ($(fov.north east)+(-0.55,-0.1)$);
+    \draw[gray!40, dashed, line width=0.8pt] ($(fov.south east)+(-0.45,0.05)$) .. controls +(-0.6,0.9) and +(0.7,-0.8) .. ($(fov.north west)+(0.55,-0.1)$);
+
+    \node[draw, rounded corners=1pt, fill=blue!45, minimum width=0.18cm, minimum height=0.52cm, rotate=80] at ($(fov.center)+(-0.65,-1.25)$) {};
+    \node[draw, rounded corners=1pt, fill=blue!45, minimum width=0.18cm, minimum height=0.52cm, rotate=5] at ($(fov.center)+(0.25,-1.75)$) {};
+    \node[draw, rounded corners=1pt, fill=blue!45, minimum width=0.18cm, minimum height=0.52cm, rotate=95] at ($(fov.center)+(0.85,-0.75)$) {};
+    \node[draw, rounded corners=1pt, fill=red!35, minimum width=0.18cm, minimum height=0.52cm, rotate=70] at ($(fov.center)+(-0.55,0.9)$) {};
+    \node[draw, rounded corners=1pt, fill=red!35, minimum width=0.18cm, minimum height=0.52cm, rotate=-8] at ($(fov.center)+(0.6,1.4)$) {};
+
+    \node[latent, right=1.35cm of fov, fill=blue!12, draw=blue!55] (cond) {编码条件 latent\\每步覆写固定};
+    \node[latent, above=0.28cm of cond, fill=red!10, draw=red!55] (noise) {目标 latent\\由噪声初始化};
+    \node[latent, right=1.55cm of cond, fill=orange!10, draw=orange!70!black, minimum height=1.35cm] (denoise) {$T$ 步去噪\\condition 保持\\target 更新};
+    \node[latent, right=1.55cm of denoise, fill=green!10, draw=green!50!black, minimum height=1.1cm] (decode) {AE Decoder\\完成相邻 tile};
+
+    \draw[arrow] (fov.east) -- node[above, font=\scriptsize]{AE 编码} (cond.west);
+    \draw[arrow] (noise.east) -- (denoise.west);
+    \draw[arrow] (cond.east) -- (denoise.west);
+    \draw[arrow] (denoise.east) -- (decode.west);
+
+    \node[draw, dashed, rounded corners=2pt, fit=(noise)(cond), inner sep=0.18cm, label={[font=\scriptsize]below:inpainting 输入}] {};
+  \end{tikzpicture}
+  }
+  \caption{Scenario Dreamer 原始 partition inpainting 原理示意}
+  \label{fig:sd-inpainting-principle}
+\end{figure}
+
+不过，原始 partition 设定基本对应固定区域划分。它没有直接提供“固定任意边缘条带组合”的统一接口，也没有显式记录多种原始掩码和旋转等价类别。在实际构造大场景时，研究者可能需要从不同方向扩展地图，或在多个已有边界之间生成中心区域。本文的 edge-mask 方法正是在这一基础上进行扩展：保留 Scenario Dreamer 的向量化 AE 和 LDM 框架，同时重新设计条件区域定义、数据样本字段、模型条件 embedding 和可视化检查流程。
+
+\section{本章小结}
+
+本章梳理了自动驾驶仿真、路网图生成、扩散模型和 Scenario Dreamer 基线。可以看到，生成式仿真需要在真实性、可控性和效率之间取得平衡；向量化潜空间扩散模型为路网图生成提供了较好的基础；但固定半区 inpainting 难以表达更加灵活的局部补全任务。下一章将围绕这一问题，详细介绍本文提出的 edge-mask 条件生成方法。

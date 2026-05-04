@@ -1,0 +1,107 @@
+ % CVPR 2025 Paper Template; see https://github.com/cvpr-org/author-kit
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE  - PLEASE UPDATE FOR FINAL VERSION
+% \usepackage{cvpr}              % To produce the CAMERA-READY version
+% \usepackage[review]{cvpr}      % To produce the REVIEW version
+\usepackage[pagenumbers]{cvpr} % To force page numbers, e.g. for an arXiv version
+
+% Import additional packages in the preamble file, before hyperref
+\input{preamble}
+
+% It is strongly recommended to use hyperref, especially for the review version.
+% hyperref with option pagebackref eases the reviewers' job.
+% Please disable hyperref *only* if you encounter grave issues, 
+% e.g. with the file validation for the camera-ready version.
+%
+% If you comment hyperref and then uncomment it, you should delete *.aux before re-running LaTeX.
+% (Or just hit 'q' on the first LaTeX run, let it finish, and you should be clear).
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[bookmarks=false,pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+% \usepackage[bookmarks=false,colorlinks,allcolors=cvprblue]{hyperref}
+\usepackage{pifont}
+\usepackage{multirow}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[accsupp]{axessibility}
+\usepackage{bbm}
+\usepackage{placeins}
+
+\newcommand{\return}{G}
+\newcommand{\jointaction}{a}
+\newcommand{\jointstate}{s}
+\newcommand{\goal}{s_G}
+\newcommand{\returnset}{\mathbb{G}}
+\newcommand{\jointactionset}{\mathbb{A}}
+\newcommand{\jointstateset}{\mathbb{S}}
+\newcommand{\goalset}{\mathbb{S}_G}
+\newcommand{\std}[1]{\textcolor{black}{\scriptsize{$\pm #1$}}}
+
+\definecolor{custom_red}{RGB}{222, 89, 89}
+\definecolor{custom_blue}{RGB}{135, 179, 230}
+\definecolor{custom_purple}{RGB}{190, 169, 245}
+
+%%%%%%%%% PAPER ID  - PLEASE UPDATE
+\def\paperID{14074} % *** Enter the Paper ID here
+\def\confName{CVPR}
+\def\confYear{2025}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{Scenario Dreamer:\\ Vectorized Latent Diffusion for Generating Driving Simulation Environments}
+
+% Scenario Dreamer
+
+\author{Luke Rowe $^{1,2,6}$, Roger Girgis$^{1,3,6}$, Anthony Gosselin$^{1,3}$, \\ Liam Paull$^{1,2,5}$, Christopher Pal$^{1,2,3,5}$, Felix Heide$^{4,6}$\\
+$^1$Mila, $^2$Université de Montréal, $^3$Polytechnique Montréal, \\$^4$Princeton University, 
+$^5$CIFAR AI Chair, $^6$Torc Robotics \\ {\normalsize \textbf{\url{https://princeton-computational-imaging.github.io/scenario-dreamer}}}
+}
+
+\makeatletter
+\newcommand{\@LN}[2]{} % Temporary fix for undefined \@LN
+\makeatother
+
+\begin{document}
+\maketitle
+\input{sec/0_abstract}
+\input{sec/1_introduction} 
+\input{sec/2_related_work}
+\input{sec/3_background}
+\input{sec/4_method}
+\input{sec/5_experiments}
+\input{sec/6_conclusion}
+
+\clearpage
+\section{Acknowledgements}
+
+Felix Heide was supported by an NSF CAREER Award (2047359), a Packard Foundation Fellowship, a Sloan Research Fellowship, a Sony Young Faculty Award, a Project X Innovation Award, and an Amazon Science Research Award. C. Pal thanks the IVADO, the NSERC Discovery Grants and the CIFAR AI Chairs programs for their support.
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+\onecolumn
+\appendix
+\clearpage
+
+% \input{supplemental/introduction}
+% \tableofcontents
+% \newpage
+\section{Additional Results}
+\input{supplemental/results}
+\section{Simulation Framework Details}
+\input{supplemental/simulation}
+\section{Model Details}
+\input{supplemental/model}
+\section{Evaluation Details}
+\input{supplemental/evaluation}
+% %%%%%%%%% REFERENCES
+% {\small
+% \bibliographystyle{ieeenat_fullname}
+% \bibliography{main}
+% }
+
+\end{document}
+
+

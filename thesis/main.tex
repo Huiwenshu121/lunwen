@@ -1,0 +1,45 @@
+% !TeX encoding = UTF-8
+% !TeX program = xelatex
+% !TeX spellcheck = en_US
+
+\documentclass[degree=bachelor,fontset=fandol]{ustcthesis}
+% degree      = doctor | master | bachelor
+% degree-type = academic | professional
+% language    = chinese | english
+% fontset     = windows | mac | ubuntu | fandol
+
+% 加载宏包、全部的配置
+\input{ustcsetup.tex}
+
+
+\begin{document}
+
+\maketitle
+% 本科毕业论文通常以学校要求的扉页为首页；若学院要求原创性声明，可在此处打开。
+% \copyrightpage
+
+\frontmatter
+\input{chapters/abstract.tex}
+\tableofcontents
+% \listoffigures
+% \listoftables
+\input{chapters/notation.tex}
+
+\mainmatter
+\input{chapters/introduction.tex}
+\input{chapters/background.tex}
+\input{chapters/method.tex}
+\input{chapters/experiments.tex}
+\input{chapters/results.tex}
+\input{chapters/conclusion.tex}
+
+\bibliography{bib/scenario-dreamer}  % 参考文献使用 BibTeX 编译
+% \printbibliography       % 参考文献使用 BibLaTeX 编译
+
+\appendix
+\input{chapters/appendix.tex}
+
+\backmatter
+\input{chapters/acknowledgements.tex}
+
+\end{document}

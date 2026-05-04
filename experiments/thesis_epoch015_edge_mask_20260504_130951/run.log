@@ -1,0 +1,64 @@
+Loading latent stats from /data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_ldm_large_waymo/last.ckpt
+Latent stats: {'agent_latents_mean': 0.0138, 'agent_latents_std': 1.0088, 'lane_latents_mean': 0.0123, 'lane_latents_std': 1.0487}
+Loading latent stats from /data-20T/scenario_dreamer/scratch/checkpoints/ldm_e9b8_rawmemb_from_base/epoch=015-step=97392.ckpt
+Latent stats: {'agent_latents_mean': 0.010254050604999065, 'agent_latents_std': 1.0354106426239014, 'lane_latents_mean': 0.01275910809636116, 'lane_latents_std': 1.1796343326568604}
+Selected source initial: /data-20T/scenario_dreamer/scratch/scenario_dreamer_ae_preprocess_waymo_edge_mask_v2_simenv_crop_from_legacy/val/validation.tfrecord-00000-of-00150_0_0_81_initial.pkl
+Samples: 00_initial, mask_raw_04_class_0, mask_raw_05_class_1, mask_raw_06_class_1, mask_raw_07_class_3, mask_raw_12_class_2, mask_raw_13_class_3, mask_raw_14_class_3, mask_raw_15_class_4
+Instantiating LDM shell with AE /data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_autoencoder_waymo/last.ckpt
+Loading diffusion weights from /data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_ldm_large_waymo/last.ckpt
+Missing diff_model keys initialized from current model defaults: ['model.mask_raw_id_embedder.embedding_table.weight', 'model.lane_condition_flag_embedder.weight', 'model.agent_condition_flag_embedder.weight']
+Loaded legacy EMA state for 219/222 current diffusion parameters.
+Instantiating LDM shell with AE /data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_autoencoder_waymo_edge_mask_v2_simenv_crop_from_legacy/epoch=009-step=76090.ckpt
+Loading diffusion weights from /data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_ldm_large_waymo/last.ckpt
+Missing diff_model keys initialized from current model defaults: ['model.mask_raw_id_embedder.embedding_table.weight', 'model.lane_condition_flag_embedder.weight', 'model.agent_condition_flag_embedder.weight']
+Loaded legacy EMA state for 219/222 current diffusion parameters.
+Loading diffusion weights from /data-20T/scenario_dreamer/scratch/checkpoints/ldm_e9b8_rawmemb_from_base/epoch=015-step=97392.ckpt
+{
+  "baseline_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_ldm_large_waymo/last.ckpt",
+  "epoch_checkpoints": {
+    "epoch15": "/data-20T/scenario_dreamer/scratch/checkpoints/ldm_e9b8_rawmemb_from_base/epoch=015-step=97392.ckpt"
+  },
+  "cfg_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/ldm_e9b8_rawmemb_from_base/epoch=015-step=97392.ckpt",
+  "baseline_ae_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_autoencoder_waymo/last.ckpt",
+  "finetuned_ae_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_autoencoder_waymo_edge_mask_v2_simenv_crop_from_legacy/epoch=009-step=76090.ckpt",
+  "model_run_info": {
+    "baseline_origAE": {
+      "ldm_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_ldm_large_waymo/last.ckpt",
+      "ae_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_autoencoder_waymo/last.ckpt",
+      "latent_stats_source": "/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_ldm_large_waymo/last.ckpt"
+    },
+    "baseline_ftAE": {
+      "ldm_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_ldm_large_waymo/last.ckpt",
+      "ae_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_autoencoder_waymo_edge_mask_v2_simenv_crop_from_legacy/epoch=009-step=76090.ckpt",
+      "latent_stats_source": "/data-20T/scenario_dreamer/scratch/checkpoints/ldm_e9b8_rawmemb_from_base/epoch=015-step=97392.ckpt"
+    },
+    "epoch15": {
+      "ldm_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/ldm_e9b8_rawmemb_from_base/epoch=015-step=97392.ckpt",
+      "ae_checkpoint": "/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_autoencoder_waymo_edge_mask_v2_simenv_crop_from_legacy/epoch=009-step=76090.ckpt",
+      "latent_stats_source": "/data-20T/scenario_dreamer/scratch/checkpoints/ldm_e9b8_rawmemb_from_base/epoch=015-step=97392.ckpt"
+    }
+  },
+  "preprocess_root": "/data-20T/scenario_dreamer/scratch/scenario_dreamer_ae_preprocess_waymo_edge_mask_v2_simenv_crop_from_legacy",
+  "split": "val",
+  "source_initial": "/data-20T/scenario_dreamer/scratch/scenario_dreamer_ae_preprocess_waymo_edge_mask_v2_simenv_crop_from_legacy/val/validation.tfrecord-00000-of-00150_0_0_81_initial.pkl",
+  "source_path_contains_split_dir": true,
+  "source_name_starts_validation": true,
+  "case_offset": 0,
+  "mask_raw_ids": [
+    4,
+    5,
+    6,
+    7,
+    12,
+    13,
+    14,
+    15
+  ],
+  "seed": 0,
+  "device": "cuda",
+  "output_dir": "/workspace/paper/experiments/thesis_epoch015_edge_mask_20260504_130951",
+  "condition_policy": "For edge_mask samples, tokens with condition_mask=True are inside the selected edge strip and are overwritten with encoded latents at every denoising step; non-condition tokens are generated.",
+  "input_order_policy": "Visualization inputs are reordered with utils.data_helpers.reorder_indices, matching WaymoDatasetLDM.get_data: Waymo tokens are sorted by [min_y, min_x, max_y, max_x] with the ego agent kept first, and LDM complete graphs are used.",
+  "note": "LDM checkpoints contribute only diff_model and EMA weights; AE checkpoint and latent stats are selected per model_run_info."
+}
+Wrote LDM comparison visualizations to /workspace/paper/experiments/thesis_epoch015_edge_mask_20260504_130951

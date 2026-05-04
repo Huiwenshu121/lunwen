@@ -1,0 +1,27 @@
+% !TeX root = ../main.tex
+
+\begin{notation}
+
+本文涉及扩散模型、自动驾驶仿真和路网图生成中的若干术语。为避免后文重复解释，本节列出主要缩写和符号约定。若无特别说明，本文中的路网图主要指以道路中心线和连接关系构成的向量化道路拓扑结构。
+
+\begin{longtable}{p{0.26\textwidth}p{0.64\textwidth}}
+  \toprule
+  符号或缩写 & 含义 \\
+  \midrule
+  AV & Autonomous Vehicle，自动驾驶车辆。 \\
+  BEV & Bird's-Eye View，鸟瞰图表示。 \\
+  AE & Autoencoder，自动编码器，用于把道路和交通参与者向量编码到潜空间。 \\
+  LDM & Latent Diffusion Model，潜空间扩散模型。 \\
+  FOV & Field of View，模型处理的局部视野区域，本文沿用 $64\mathrm{m}\times64\mathrm{m}$ 设定。 \\
+  $\mathcal{I}$ & 初始交通场景，包括交通参与者集合和路网图。 \\
+  $\mathcal{O}$ & 交通参与者集合，包括自车、其他车辆、行人和骑行者等。 \\
+  $\mathcal{M}$ & 地图结构，本文主要指道路中心线集合及其拓扑连接关系。 \\
+  $\mathcal{L}$ & 道路中心线 token 集合。 \\
+  $\mathbf{A}$ & 车道中心线之间的连接关系矩阵，包含前驱、后继、左邻和右邻等关系。 \\
+  \maskraw & 原始边缘掩码编号，由左、右、下、上四个边缘条带的 bit 组合得到，取值为 $1$ 到 $15$。 \\
+  \maskclass & 旋转等价后的掩码类别编号，用于把 15 种原始掩码归并为单条带、邻双条带、对双条带、三条带和四条带 5 类。 \\
+  \conditionmask & token 是否属于条件区域的布尔标记，True 表示该 token 在生成过程中作为可见上下文。 \\
+  \bottomrule
+\end{longtable}
+
+\end{notation}

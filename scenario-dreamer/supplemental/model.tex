@@ -1,0 +1,199 @@
+\subsection{Vectorized Latent Diffusion Model}
+
+\subsubsection{Autoencoder}
+
+\textbf{Encoder} The autoencoder encoder $\mathcal{E}{\phi}$ takes as input a set of $N_l$ lanes $\{ \mathbf{l}_i \}_{i=1}^{N_l}$, $N_o$ objects $\{ \mathbf{o}_i \}_{i=1}^{N_l}$, and the lane connectivity $\mathbf{A} \in \{0,1\}^{N_l\times N_l \times 4}$. Separate 2-layer MLPs $f_l$ and $f_o$ process the lane and object vectors, respectively, where the lane type and object type are concatenated prior to the MLP
+\begin{align*}
+    \mathbf{l}^0_i &= f_l([\mathbf{l}_i, c^l_i]), \\ 
+    \mathbf{o}^0_i &= f_o([\mathbf{o}_i, c^o_i]),
+\end{align*}
+where $c^l_i$ is the lane type of lane $i$ and $c^o_i$ is the object type of object $i$. A 2-layer MLP $f_a$ additionally processes the lane connectivity type $a_{ij} := \mathbf{A}[i,j]$ between all (directed) edges $(i,j)$ connecting lane $i$ to lane $j$
+\begin{align*}
+    \mathbf{a}^0_{ij} &= f_a(a_{ij}).
+\end{align*}
+The lane, object, and lane connectivity embeddings are then processed by a sequence of $N_E$ factorized attention blocks (FABs), where each FAB consists of sequential lane-to-lane (L2L), lane-to-object (L2O), and object-to-object (O2O) attention layers. First, we define $\mathbb{L}^k := \{ \mathbf{l}^k_i \}_{i=1}^{N_l}$, $\mathbb{O}^k := \{ \mathbf{o}^k_i \}_{i=1}^{N_o}$, and $\mathbb{A}^k := \{ \mathbf{a}^k_{ij} \}_{(i,j) \in [N_l] \times [N_l]}$ as the set of embeddings for the lanes, objects, and lane connectivities following the output of the $k$'th FAB. The $k$'th FAB updates the $k$'th layer lane, object, and lane connectivity embeddings as
+\begin{align*}
+    (\mathbb{L}^{k+1}, \mathbb{O}^{k+1}, \mathbb{A}^{k+1}) = \text{FAB}_{k}(\mathbb{L}^{k}, \mathbb{O}^{k}, \mathbb{A}^{k}),
+\end{align*}
+where $\text{FAB}_k$ is decomposed as follows
+\begin{align*}
+    \mathbb{L}^{k+1} &= \text{L2L}_k(\mathbb{L}^{k}, \mathbb{A}^{k}), \\
+    \mathbb{O}^{k+1} &= \text{L2O}_k(\text{proj}^k(\mathbb{L}^{k+1}), \mathbb{O}^{k}), \\
+    \mathbb{O}^{k+1} &= \text{O2O}_k(\mathbb{O}^{k+1}), \\
+    \mathbb{A}^{k+1} &= \text{EdgeUpdate}_k(\mathbb{L}^{k+1}, \mathbb{A}^{k})
+\end{align*}
+where L2L is a Transformer encoder block \citep{vaswani2017attention} where the multi-head self-attention operation fuses the edge features $\mathbb{A}^k$ into the keys and values, as in \citep{zhou2023qcnet}. L2O is a Transformer decoder block where the lane embeddings are projected to the object hidden dimension with a linear layer $\text{proj}_k$, and O2O is a Transformer encoder block. As we are processing sets of elements and wish to preserve permutation equivariance, each of the L2L, L2O, and O2O blocks do not have positional encodings. $\text{EdgeUpdate}_k$ updates each lane connectivity embedding $\mathbf{a}^k_{ij}$ as
+\begin{align*}
+    \mathbf{a}^{k+1}_{ij} = f_k^2([\mathbf{a}^{k}_{ij}, f^1_k([\mathbf{l}^{k+1}_{i}, \mathbf{l}^{k+1}_{j}])]),
+\end{align*}
+where $[\cdot, \cdot]$ denotes concatenation along the feature dimension, and $f_k^1, f_k^2$ are each 2-layer MLPs. For the partitioned scenes, to predict the number of lanes in $\mathcal{I}_{F_P}$, we additionally define a learnable query vector $\mathbf{q}$ and each $\text{FAB}_k$ in the encoder is augmented with a lane-to-query (L2Q) attention layer following the L2L layer
+\begin{align*}
+    \mathbb{Q}^{k+1} = \text{L2Q}_k(\mathbb{L}^{k+1}_{F_N}, \mathbb{Q}^k),
+\end{align*}
+where $\mathbb{Q}^0 = \{ \mathbf{q} \}$ and $\mathbb{L}^{k+1}_{F_N}$ denotes the embeddings of the lanes in $\mathcal{I}_{F_N}$ of a partitioned scene.
+
+After $N_E$ FABs, the lane and object embeddings are projected to mean and variance parameters with latent dimension $K_l$ and $K_o$, respectively, as in the standard VAE, and the resulting transformed query vector $\mathbf{q}^{N_E}$ is passed through a 3-layer MLP $f_{\text{num}}$ to predict the number of lanes in $\mathcal{I}_{F_P}$
+\begin{align*}
+    \boldsymbol{\mu}^i_{\mathcal{L}} &= f^{{\mathcal{L}}}_{\text{mean}}(\mathbf{l}^{N_E}_i), \\
+    \boldsymbol{\sigma}^i_{\mathcal{L}} &= f^{{\mathcal{L}}}_{\text{std}}(\mathbf{l}^{N_E}_i), \\
+    \boldsymbol{\mu}^i_{\mathcal{O}} &= f^{\mathcal{O}}_{\text{mean}}(\mathbf{o}^{N_E}_i), \\
+    \boldsymbol{\sigma}^i_{\mathcal{O}} &= f^{\mathcal{O}}_{\text{std}}(\mathbf{o}^{N_E}_i),
+    \\
+    \hat{N}^{F_P}_l &= f_{\text{num}}(\mathbf{q}^{N_E})
+\end{align*}
+where $f^{\mathcal{L}}_{\text{mean}}, f^{\mathcal{L}}_{\text{std}}, f^{\mathcal{O}}_{\text{mean}}, f^{\mathcal{O}}_{\text{std}}$ are linear layers.
+
+\textbf{Decoder} Given sampled latents $\{ \{\mathbf{h}^{\mathcal{O}}_i\}_{i=1}^{N_o},  \{\mathbf{h}^{\mathcal{L}}_i\}_{i=1}^{N_l} \} \sim \mathcal{E}_{\phi}$ from the encoder, separate 2-layer MLPs $f_{h_l}$ and $f_{h_o}$ process the lane and object latents, respectively
+\begin{align*}
+    \mathbf{l}^{0}_i &= f_{h_l}(\mathbf{h}^{\mathcal{L}}_i), \\
+    \mathbf{o}^{0}_i &= f_{h_o}(\mathbf{h}^{\mathcal{O}}_i).
+\end{align*}
+We additionally derive lane connectivity features $\mathbf{a}^0_{ij}$ by processing the incident lane embeddings $\mathbf{l}^{0}_i, \mathbf{l}^{0}_j$ through a 2-layer MLP $f_{h_a}$ for all $i,j$
+\begin{align*}
+    \mathbf{a}^0_{ij} &= f_{h_a}([\mathbf{l}^{0}_i, \mathbf{l}^{0}_j])
+\end{align*}
+Then, as in the encoder, we process the lane, object, and lane connectivity embeddings with a stack of $N_D$ FABs. The resulting embeddings are used to predict the lane positions, lane type, object features, object type, and lane graph connectivity, for all $i,j$
+\begin{align*}
+    \hat{\mathbf{l}}_i &= f_{\text{lane}}(\mathbf{l}^{N_D}_i), \\
+    \hat{c}_i^l &= f_{\text{lane-type}}(\mathbf{l}^{N_D}_i), \\
+    \hat{\mathbf{o}}_i &= f_{\text{object}}(\mathbf{o}^{N_D}_i), \\
+    \hat{c}_i^o &= f_{\text{object-type}}(\mathbf{o}^{N_D}_i), \\
+    \hat{a}_{ij} &= f_{\text{connectivity}}(\mathbf{a}^{N_D}_{ij}),
+\end{align*}
+where $f_{\text{lane}}, f_{\text{object}}$ are 4-layer MLPs and $f_{\text{lane-type}}, f_{\text{object-type}}, f_{\text{connectivity}}$ are 3-layer MLPs.
+
+The autoencoder loss function is defined by
+\begin{align*}
+   L_{\text{ae}} &= \underbrace{ \lambda_{\text{lane}} \frac{1}{N_l} \sum_{i=1}^{N_l} \Big( \ell_2(\mathbf{l}_i, \hat{\mathbf{l}}_i) + \text{ce}(\hat{c}_i^l, c_i^l) \Big) + \frac{1}{N_o} \sum_{i=1}^{N_o} \Big( \ell_2(\mathbf{o}_i, \hat{\mathbf{o}}_i) + \text{ce}(\hat{c}_i^o, c_i^o) \Big) +  \lambda_{\text{conn}} \frac{1}{N_l^2} \sum_{i = 1}^{N_l}\sum_{j = 1}^{N_l} \text{ce}(\hat{a}_{ij}, a_{ij})}_{\text{reconstruction loss}} \\
+   &- \underbrace{\frac{\beta}{2} \Big( \frac{1}{N_l} \sum_{i=1}^{N_l} \Big[ 1 + \log(\boldsymbol{\sigma}^{\mathcal{L}}_i)^2 - (\boldsymbol{\mu}^{\mathcal{L}}_i)^2 - (\boldsymbol{\sigma}^{\mathcal{L}}_i)^2 \Big] + \frac{1}{N_o} \sum_{i=1}^{N_o} \Big[ 1 + \log(\boldsymbol{\sigma}^{\mathcal{O}}_i)^2 - (\boldsymbol{\mu}^{\mathcal{O}}_i)^2 - (\boldsymbol{\sigma}^{\mathcal{O}}_i)^2 \Big] \Big)}_{\text{KL loss}}
+   + \lambda_{\text{num}} \text{ce}(\hat{N}_l^{F_P}, N_l^{F_P}),
+\end{align*}
+where $\lambda_{\text{lane}}, \lambda_{\text{conn}}, \lambda_{\text{num}}$ are coefficients to scale the respective lanes, $\text{ce}(\cdot, \cdot)$ denotes the cross entropy loss, and $\beta$ scales the KL loss. For non-partitioned scenes, $\lambda_{\text{num}} = 0$.  
+
+\subsubsection{Latent Diffusion Model}
+
+The latent diffusion model models the joint distribution over lane and object latents: $p_{\theta}(\{ \mathbf{h_i^{\mathcal{L}}} \}_{i=1}^{N_l}, \{ \mathbf{h_i^{\mathcal{O}}}_{i=1}^{N_o} \} | N_o,N_l)$. We let $\mathbf{H}_0$ denote the matrix of stacked lane and object latents. Then, the diffusion model models the distribution: $p_{\theta}(\mathbf{H}_0 | N_o,N_l)$.
+
+\textbf{Forward Diffusion Process} We define a forward noising process over $T$ steps for the latents $\mathbf{H}_0$. Following DDPM \citep{ho2020ddpm}, starting from data $\mathbf{H}_0 \sim q(\mathbf{H}_0)$, we can define a chain of noisy latents with a variance schedule $\beta_1, \dots, \beta_T$
+\begin{align*}
+    q(\mathbf{H}_{1:T} | \mathbf{H}_{0}) &= \prod_{t=1}^T q(\mathbf{H}_t | \mathbf{H}_{t-1}), \\ q(\mathbf{H}_t | \mathbf{H}_{t-1})
+    &:= \mathcal{N}(\mathbf{H}_{t}; \sqrt{1 - \beta_t} \mathbf{H}_{t-1}, \beta_t \mathbf{I}), 
+\end{align*}
+Leveraging the properties of Gaussians, we have that
+\begin{align}
+    \label{gaussian}
+     q(\mathbf{H}_t | \mathbf{H}_0) &= \mathcal{N}(\mathbf{H}_t; \sqrt{\bar{\alpha}_t} \mathbf{H}_0, (1 - \bar{\alpha}_t)\mathbf{I}),
+\end{align}
+where $\alpha_t := 1 - \beta_t$ and $\bar{\alpha}_t := \prod_{s=1}^t \alpha_s$. 
+
+\textbf{Reverse Diffusion Process} We define a corresponding reverse diffusion process for the latents. Given a sufficiently large $T$, the distribution of latents is approximately distributed as $\mathbf{H}_T \sim \mathcal{N}(\boldsymbol{0}, \mathbf{I})$. If we can sample from $q(\mathbf{H}_{t-1} | \mathbf{H}_t)$, then we can sample from $q(\mathbf{H}_0)$ by first sampling noise $\mathbf{H}_T \sim \mathcal{N}(\boldsymbol{0}, \mathbf{I})$, and iteratively sampling from $\mathbf{H}_{t-1} \sim q(\mathbf{H}_{t-1} | \mathbf{H}_t)$ for $T$ steps. Unfortunately, $q(\mathbf{H}_{t-1} | \mathbf{H}_t)$ is intractable and thus we approximate it with a neural network. Concretely, we define a Markov chain starting from $p(\mathbf{H}_T) = \mathcal{N}(\boldsymbol{0}, \mathbf{I})$
+\begin{align*}
+    p_{\theta}(\mathbf{H}_{0:T}) &:= p(\mathbf{H}_{T}) \prod_{t=1}^T p_{\theta}(\mathbf{H}_{t-1} | \mathbf{H}_t), \\
+    p_{\theta}(\mathbf{H}_{t-1} | \mathbf{H}_t) &= \mathcal{N}(\mathbf{H}_{t-1}; \boldsymbol{\mu}_{\theta}(\mathbf{H}_{t}, t), \Sigma_{t}).
+\end{align*}
+Following \citep{ho2020ddpm}, we let $\Sigma_t := \tilde{\beta}_t \mathbf{I} := \frac{1 - \bar{\alpha}_{t-1}}{1 - \bar{\alpha}_t} \beta_t$, and we utilize the $\epsilon$-parameterization of $\boldsymbol{\mu}_{\theta}(\mathbf{H}_{t}, t)$:
+\begin{align*}
+    \boldsymbol{\mu}_{\theta}(\mathbf{H}_{t}, t) := \frac{1}{\sqrt{\alpha_t}} (\mathbf{H}_{t} - \frac{1 - \alpha_t}{\sqrt{1 - \bar{\alpha}_t}} \epsilon_{\theta}(\mathbf{H}_{t}, t)).
+\end{align*}
+\textbf{Training Objective} To train $\epsilon_{\theta}$, we optimize the variational lower bound to the log-likelihood (ELBO)
+\begin{align}
+\label{vlb}
+    - \mathbb{E}_{q(\mathbf{H}_{0})} \log p_{\theta}(\mathbf{H}_{0}) \leq \mathbb{E}_{q(\mathbf{H}_{0:T})}[\log \frac{q(\mathbf{H}_{1:T}|\mathbf{H}_{0})}{p_{\theta}(\mathbf{H}_{0:T})}].
+\end{align}
+Up to reweighting, optimizing Equation \ref{vlb} is equivalent to optimizing the simple DDPM objective
+\begin{align}
+    \label{obj1}
+    L_{\text{dm}} &= \mathbb{E}_{t, \mathbf{H}_{t}, \boldsymbol{\epsilon}_{t}}\Big[ \boldsymbol{ || \epsilon}_{t} - \epsilon_{\theta}(\mathbf{H}_{t}, t) ||^2_2\Big] \\
+    \label{obj2}
+    &= \mathbb{E}_{t, \mathbf{H}_{0}, \boldsymbol{\epsilon}_{t}}\Big[ \boldsymbol{ || \epsilon}_{t} - \epsilon_{\theta}(\sqrt{\bar{\alpha}_t}\mathbf{H}_{0} + \sqrt{1 - \bar{\alpha}_t} \boldsymbol{\epsilon}_t, t) ||^2_2\Big],
+\end{align}
+where (\ref{obj2}) is derived from an application of (\ref{gaussian}).
+
+\textbf{Architecture} We decompose $\mathbf{H}_t$ into lane latents $\mathbf{H}^{\mathcal{L}}_t$ and object latents $\mathbf{H}^{\mathcal{O}}_t$. The latent diffusion model $\epsilon_{\theta}$ takes as input a set of $N_l$ noised lane latents and $N_o$ noised object latents $(\mathbf{H}^{\mathcal{L}}_t, \mathbf{H}^{\mathcal{O}}_t) := \{ \{ \mathbf{h}^{\mathcal{L}}_{i,t}\}_{i=1}^{N_l},  \{ \mathbf{h}^{\mathcal{O}}_{i,t}\}_{i=1}^{N_o} \}$ and a timestep $t$, and predicts the noise $\boldsymbol{\epsilon}_{t}$ such that $\mathbf{H}_t = \sqrt{\bar{\alpha}_t}\mathbf{H}_{0} + \sqrt{1 - \bar{\alpha}_t} \boldsymbol{\epsilon}_t$. We first embed the noisy lane and object latents with separate 2-layer MLPs for all $i$, where $f_{\text{emb},l}$ embeds the lane latents into hidden dimension $d_l$ and $f_{\text{emb},o}$ embeds the object latents into hidden dimension $d_o < d_l$. We additionally apply an additive sinusoidal positional encoding to each embedded latent vector to mitigate the effects of permutation ambiguity
+\begin{align*}
+    \mathbf{l}^{0}_i &= f_{\text{emb},l}(\mathbf{h}^{\mathcal{L}}_{i,t}) + \mathbf{p}_i^{\mathcal{L}}, \\
+    \mathbf{o}^{0}_i &= f_{\text{emb},o}(\mathbf{h}^{\mathcal{O}}_{i,t}) + \mathbf{p}_i^{\mathcal{O}},
+\end{align*}
+ where $\mathbf{p}_i^{\mathcal{L}}, \mathbf{p}_i^{\mathcal{O}}$ correspond to the $i$'th lane and object positional encodings, respectively.
+ We then process the embedded latents through a sequence of $N_{\text{DM}}$ FABs with AdaLN-Zero conditioning \citep{Peebles2022DiT}. Concretely, each FAB in the latent diffusion model consists of the following operations
+ \begin{align*}
+     \mathbb{L}^{k+1} &= \text{O2L}_k(\text{proj}^k_1(\mathbb{O}^{k}), \mathbb{L}^{k}, \mathbf{C}), \\
+     \mathbb{L}^{k+1} &= \text{L2L}_k(\mathbb{L}^{k+1}, \mathbf{C}), \\
+    \mathbb{O}^{k+1} &= \text{L2O}_k(\text{proj}^k_2(\mathbb{L}^{k+1}), \mathbb{O}^{k+1}, \mathbf{C}), \\
+    \mathbb{O}^{k+1} &= \text{O2O}_k(\mathbb{O}^{k+1}, \mathbf{C}), 
+ \end{align*}
+ where $\text{O2L}_k, \text{L2L}_k, \text{L2O}_k, \text{O2O}_k$ are $\text{DiT}$ blocks \citep{Peebles2022DiT} with AdaLN-Zero conditioning on vector $\textbf{C}$, where $\mathbf{C}$ consists of the summation of a sinusoidal positional encoding of the timestep $t$, a learnable embedding encoding the scene type identity (\textit{i.e.,} partitioned or non-partitioned scene), and a learnable embedding encoding the city (\textit{i.e.,} Singapore, Las Vegas, Boston, or Pittsburgh for the nuPlan dataset, and simulation-compatible or simulation-incompatible for Waymo). $\text{proj}^k_1$ projects the embedded object latents into dimension $d_l$, and $\text{proj}^k_2$ projects the embedded lane latents into dimension $d_o$. Following $N_{\text{DM}}$ FABs, the resulting lane and object embeddings are decoded with 4-layer MLPs
+ \begin{align*}
+     \hat{\boldsymbol{\epsilon}}_{\mathcal{L}, t}^i &= f_{\epsilon}^l(\mathbf{l}^{N_{\text{DM}}}_i), \\
+     \hat{\boldsymbol{\epsilon}}_{\mathcal{O}, t}^i &= f_{\epsilon}^o(\mathbf{o}^{N_{\text{DM}}}_i).
+ \end{align*}
+
+\subsubsection{Training and Implementation Details}
+
+\begin{figure*}[tb]
+    \centering
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/nonpartitioned.pdf}
+        \caption{\textbf{Non-partitioned scene}}
+        \label{fig:nonpartitioned}
+    \end{subfigure}
+    \hspace{0.05\textwidth}
+    \begin{subfigure}[b]{0.3\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figs/partitioned.pdf}
+        \caption{\textbf{Partitioned scene}}
+        \label{fig:partitioned} 
+    \end{subfigure}
+    \caption{\textbf{Partitioned vs. Non-partitioned Scenes.} In Figure \ref{fig:nonpartitioned}, we show a non-partitioned scene where lanes can arbitrarily cross the $x=0$ boundary. In Figure \ref{fig:partitioned}, we split the lanes that cross the $x=0$ boundary (shown in \color{red}red\color{black}).}
+    \label{fig:partitionedvsnonpartitioned}\vspace{-15pt}
+\end{figure*}
+
+\textbf{Dataset} The nuPlan dataset includes 1,300 hours of logged data across four cities. Following \citet{chitta2024sledge}, we sample 450,000 frames for training and 50,000 for validation, with sampling intervals of 30s, 1s, 2s, and 2s for Las Vegas, Boston, Pittsburgh, and Singapore, respectively. The nuPlan dataset comprises logged scenarios from four cities: Singapore, Las Vegas, Boston, and Pittsburgh. It includes three object types—vehicles, pedestrians, and static objects—and three lane types: centerline, green light, and red light. In the Scenario Dreamer model, traffic light configurations are represented as lane vectors overlapping with the lane centerlines. The Waymo Open Motion Dataset provides $487,002$ training scenarios and $44,097$ validation scenarios, covering 1,750 km of unique roadways. To construct initial scenes for training, we sample each scenario at a random timestep. The Waymo Open Motion dataset contains logged scenarios from six U.S. cities: San Francisco, Phoenix, Mountain View, Los Angeles, Detroit, and Seattle. Each Waymo scene is labeled as either simulation-compatible (\textit{i.e.,} no traffic light signals) or simulation-incompatible following the Nocturne \citep{vinitsky2022nocturne} filtering process. This classification allows us to generate simulation-compatible scenes at inference time via classifier-free guidance while leveraging the simulation-incompatible scenes during training. For the Waymo dataset, the Scenario Dreamer model accounts for three object types—vehicles, pedestrians, and bicycles—and a single lane type representing lane centerlines.
+
+We preprocess both the nuPlan and Waymo datasets into partitioned and non-partitioned scenes. Figure \ref{fig:partitionedvsnonpartitioned} illustrates examples of both formats. For partitioned scenes, we add successor/predecessor connections to lanes split by the \(x=0\) border. Additionally, we follow the lane graph preprocessing approach introduced in SLEDGE \citep{chitta2024sledge}, merging adjacent lanes that permit only a single traversable path. This step effectively removes all key points in the lane graph with degree \(=2\). Each traffic scene is processed within a 64m\(\times\)64m field of view (FOV) centered on the ego agent. For the Waymo dataset, we further exclude off-road vehicles, defined as those located more than 1.5m from a lane centerline.
+
+\textbf{Autoencoder} The architectural configurations for the autoencoder are consistent across datasets, with some dataset-specific adjustments. For the nuPlan dataset, the autoencoder includes an additional 1M parameters to predict the lane type (centerline red or green traffic light), a feature not present in the Waymo dataset as global traffic light configurations are not modelled in the Waymo dataset. The autoencoder is trained for 50 epochs on a single A100 GPU, which takes approximately 36 hours. Dataset-specific limits are set as follows: \(N_o = 30\) and \(N_l = 100\) for Waymo, and \(N_o = 61\) and \(N_l = 100\) for nuPlan. The model uses \(N_E = 2\) encoder and \(N_D = 2\) decoder factorized Transformer blocks. Hidden dimensions are set to 1024 for lanes, 512 for agents, and 64 for lane connectivities. The autoencoder also defines lane and agent latent dimensions as 24 and 8, respectively. Training is conducted using the AdamW optimizer with a learning rate of \(1e^{-4}\), weight decay of \(1e^{-4}\), and a total batch size of 128. The learning rate follows a linear decay schedule with 1000 warmup steps. Hyperparameters include \(\lambda_{\text{lane}} = \lambda_{\text{conn}} = 10\), \(\lambda_{\text{num}} = 0.1\), and \(\beta = 0.01\). The autoencoder features are normalized to $[-1,1]$ by computing the minimum and maximum values of each lane/object attribute in the training dataset. Dropout is not applied during training.
+
+\textbf{Latent Diffusion Model} The latent diffusion model employs \(N_{\text{DM}} = 2\) factorized Transformer blocks, with hidden dimensions of 2048 for lanes and 512 for agents. Following by \citep{rombach2021ldm}, we normalize the latents by calculating the mean and standard deviation from a subset of sampled latents in the training set. During training, we sample these normalized latents to construct each batch, rather than directly regressing on the mean latent as is done in SLEDGE \citep{chitta2024sledge}, which we found introduces a beneficial regularization effect. The base model (B) includes one lane-to-lane (L2L) DiT block within each factorized attention block, while the large model (L) incorporates three L2L blocks, allocating additional capacity to lane generation, which requires greater model capacity than agent generation. Both models use the same autoencoder latents for training. The base and large models are trained with the AdamW optimizer, using a constant learning rate of \(1e^{-4}\), weight decay of \(1e^{-5}\), and a total batch size of 1024. We apply an exponential moving average (EMA) of 0.9999. Lane noise prediction loss is scaled by a factor of 10. The diffusion model employs 100 diffusion steps with a cosine variance schedule (\(\beta_t\)) \citep{nichol2021improvedddpm}. During sampling, low-temperature sampling \citep{ajay2023decisiondiffuser} is applied with \(\alpha = 0.75\) to the lane latents in the reverse diffusion chain. Additionally, noisy lane and object latents \(\mathbf{H}_t\) are clipped to the range \((-5, 5)\) after each denoising step. We dropout the conditioning information during training with probability $0.1$ and apply a classifier guidance scale $s=4.0$ at inference. No dropout is applied.
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=0.4\textwidth]{figs/ordering.pdf}
+    \caption{\textbf{Proposed ordering scheme.} We illustrate the proposed ordering scheme for the lanes of a partitioned scene, where agent ordering follows a similar approach. We order first by minimum $x$-value, and if the difference is less than $\epsilon$, we then order by minimum $y$-value, then maximum $x$-value, then maximum $y$-value. Importantly, all lanes before the $x=0$ boundary (in $\mathcal{I}_{F_N}$) are assigned an ordering strictly lower than the lanes after the $x=0$ boundary (in $\mathcal{I}_{F_P}$). }
+    \label{fig:ordering}
+\end{figure*}
+
+To address the challenges associated with permutation ambiguity during training, we order the lane latents and object latents by minimum $x$-value, and if $x$-values differ by less than $\epsilon=0.5$ meters, they are subsequently ordered by minimum $y$-value, then maximum $x$-value, and finally maximum $y$-value. Figure \ref{fig:ordering} illustrates the proposed ordering for the lanes and agents within a given scene. Ordered as above, a sinusoidal positional encoding is then applied to the embedded lane and object latents to imbue the noisy latents with relative spatial information.
+
+\subsection{CtRL-Sim Behaviour Model}
+
+\subsubsection{Architectural Details}
+
+The Scenario Dreamer behaviour model builds upon the architectural details of CtRL-Sim \citep{rowe2024ctrlsim}, with modifications to support arbitrarily long rollouts without relying on log-replay trajectories. In CtRL-Sim, the goal state for each agent is defined as the final state in the log-replay trajectory and used as conditioning. However, since the Scenario Dreamer initial scene generator provides only the initial agent states, we remove goal conditioning and instead model agent behaviours directly from these initial states. CtRL-Sim employs an encoder-decoder Transformer architecture for multi-agent behaviour simulation. The initial scene generated by Scenario Dreamer is encoded using an encoder with \(E\) Transformer encoder blocks. The decoder then processes tokenized trajectory sequences \(x = \langle \dots, s^1_t, G^{1}_t, a^1_t, \dots, s^N_t, G^{N}_t, a^N_t, \dots \rangle\) with \(D\) Transformer decoder blocks, utilizing a temporally causal mask. Here, \(s_t^i\), \(G_t^i\), and \(a_t^i\) represent the state, return, and action of agent \(i\) at timestep \(t\), with \(N\) denoting the number of agents in the scene.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figs/kdisks-compressed.pdf}
+  \caption{\textbf{Visualization of the $k$-disks tokenization scheme.} Each point denotes the $\Delta x, \Delta y$ offset and $\Delta \theta$ offset denoted by the extending line.}
+  \label{fig:kdisks}
+\end{figure*}
+
+To accommodate multiple agent types (e.g., vehicles, pedestrians, cyclists), we adopt the $k$-disks tokenization scheme \citep{philion2024trajeglish}, utilizing a discrete vocabulary of size 384, as visualized in Figure \ref{fig:kdisks}. To enable extended rollouts, we also remove absolute timestep conditioning, ensuring that the model can generalize over varying time horizons. Since CtRL-Sim simulates agent behaviours on top of Scenario Dreamer-generated maps, we adapt its map encoder to process Scenario Dreamer maps in a compact representation. In this representation, adjacent lanes are merged when there is only one traversable path, simplifying the lane structure. Specifically, CtRL-Sim operates on a map consisting solely of lane centerlines, with additional map elements such as crosswalks, stop signs, and road edges excluded.
+
+The original CtRL-Sim models the undiscounted return over fixed trajectory lengths \(T\), defined as \(G_t := \sum_{i=t}^T r_i\). However, this approach does not generalize to trajectories longer than \(T\), limiting its applicability to rollouts of arbitrary length. To enable CtRL-Sim to support rollouts longer than those seen during training, we instead model the \textit{discounted return} over a fixed horizon of \(H = 2\) seconds, defined as \(G_t := \sum_{i=t}^{t+H} r_i\). This adjustment enhances controllability in practice, as the discounted return focuses on a shorter, more actionable horizon of 2 seconds, and this horizon better reflects the decision-making timescales relevant to driving.
+
+\textbf{Reward function} As we wish to explicitly aim to produce agent behaviours that challenge the planner, we define the reward function as follows
+\begin{align*}
+    r_t(s_i^t, s_{\text{ego}}^t) &= -10 \times \mathbbm{1}_{\text{veh-ego coll}}(s_i^t) + \frac{|| s_i^t - s_{\text{ego}}^t ||_2, 10)}{10},
+\end{align*}
+where $s_{\text{ego}}^t$ is the state of the ego vehicle, or planner, at timestep $t$, and $\mathbbm{1}_{\text{veh-ego coll}}(s_i^t)$ is an indicator function for if vehicle $i$ at timestep $t$ is colliding with the ego.
+
+\textbf{Controllability} The primary advantage of CtRL-Sim over a purely imitation-learning based approach to behaviour simulation is that we can flexibly control agent behaviours at test-time via exponential tilting. Concretely, rather than sampling returns from the learned return distribution $p_{\theta}(G_t|s_t)$, we instead can sample the returns from the exponentially tilted distribution $\return'_t \sim p_\theta (\return_t | \jointstate_t) 
+\exp(\kappa \return_t)$, where $G'_t$ is the tilted return-to-go and where $\kappa$ represents the inverse temperature. Higher values of $\kappa$ increase the return density around the best outcomes or higher returns, while negative values of $\kappa$ increase the return density around less favourable outcomes or lower returns.
+
+\subsubsection{Training and Inference Details}
+
+\textbf{Training} We train the CtRL-Sim behaviour model on the full Waymo Open Motion dataset, consisting of $487,002$ training scenarios and $44,097$ validation scenarios; however, we omit a subset of simulation-compatible validation scenarios for testing. The CtRL-Sim behaviour simulation model trains on sequences of length \(H \times N \times 3\), where \(H = 32\) represents the horizon length, and \(N = 24\) is the number of agents. Return-to-go components (\(G_t^{i}\)) are discretized into 350 bins. Following prior work \citep{ngiam2022scenetransformer, philion2024trajeglish, rowe2023fjmp}, the agents and map context are encoded in a global frame by centering and rotating the scene to the ego agent. The agent states are formatted in the same way as object states in Scenario Dreamer; however, we additionally include an binary indicator for the ego vehicle in the scene. The map context is represented by road segments, \(\mathcal{M} := \{\mathbf{l}_i\}_{i=1}^{N_l}\), where each segment \(\mathbf{l}_i := (p_l^1, \dots, p_l^P)\) comprises a sequence of 50 points. We note that as Scenario Dreamer outputs sequences of 20 points, we upsample the Scenario dreamer lane segments to 50 points so that it can be processed by CtRL-Sim. Up to 100 lane segments within an $125$m$\times125$m FOV centered on the ego at a random timestep $t$ in the context are selected as map context, while the social context includes up to 24 agents within a $80$m$\times80$m FOV centered on the ego at timestep $t$. The model employs a hidden dimension \(d = 256\), \(E = 2\) Transformer encoder layers, and \(D = 4\) Transformer decoder layers. We process the trajectories of all dynamic agents, including vehicles, pedestrians, and cyclists. Embeddings for missing states, actions, and returns tokens are set to zero. Additionally, return tokens where the computed return is truncated to horizon $H' < H$ are set to zero. The training process uses the AdamW optimizer with a total batch size of 64, starting with a learning rate of \(5 \times 10^{-4}\), which linearly decays over 500,000 steps. The CtRL-Sim architecture comprises 7.6M parameters and trains in 48 hours on 4 NVIDIA A100 GPUs.
+
+\textbf{Inference} Although CtRL-Sim is trained with a maximum of \(N = 24\) agents, it can handle larger scenes by processing agents in subsets of 24 at each timestep. This process begins by normalizing the scene around the ego agent, and identifying 23 additional agents to form a subset. The first subset includes the 23 agents closest to the ego. The next subset includes the ego and the next 23 agents closest to the ego, and this process repeats iteratively until all agents have been processed. Importantly, we always include the ego vehicle in each 24-agent subset as the return is defined relative to the ego vehicle's position. During inference, the context length is set to \(H = 32\) timesteps, consistent with the training configuration. At each timestep, the 32 most recent timesteps are used as context, with the scene normalized to the ego agent's position and orientation at the latest timestep in the context. Unlike the original CtRL-Sim, which employs a physics-enhanced dynamics model for vehicle behaviour, we utilize a simpler delta-based forward model. This approach applies the predicted \(\Delta x, \Delta y, \Delta \theta\) offsets directly to the agent’s state at each timestep, as derived from the predicted action in the \(k\)-disks vocabulary. While this forward model does not guarantee physical realism, unlike the physics model it is applicable to multiple agent types.

@@ -1,0 +1,38 @@
+\subsection{Metrics}
+\subsubsection{Urban Planning Metrics}
+
+The Urban Planning metrics measure the distributional realism of the generated lane graph connectivity by computing $1$-dimensional Frechet distances on node features for nodes with degree $\neq 2$, referred to as \textit{key points} \citep{chu2019turtle, mi2021hdmapgen, chitta2024sledge}. The key points are visualized as black dots in Figure \ref{fig:nonpartitioned}. The following features are computed over $50,000$ ground-truth test lane graphs and generated lane graphs, following the definitions outlined in \citep{chitta2024sledge}:
+\begin{itemize}
+    \item \textbf{Connectivity}: computes the degrees of all key points across the lane graph. The length of the $1$-d feature list is length $50,000 \times \text{avg-num-keypoints-per-lane-graph}$.
+    \item \textbf{Density}: computes the number of key points in each lane graph for a total feature list length of $50,000$.
+    \item \textbf{Reach} computes, for each keypoint, the number of paths to other keypoints, for a total feature list length of $50,000 \times \text{avg-num-keypoints-per-lane-graph}$.
+    \item \textbf{Convenience} computes the Dijsktra path lengths for all valid paths between key points for a total feature list length of $50,000 \times \text{avg-num-paths-per-lane-graph}$.
+\end{itemize}
+Following SLEDGE \citep{chitta2024sledge}, we compute the Frechet Distance and \textit{not} the squared Frechet distance. Furthermore, we multiply the Connectivity, Density, Reach, and Convenience Frechet distances by $10$, $1$, $1$, $10$, respectively, for readability. 
+
+\subsubsection{Agent JSD Metrics}
+
+Following SceneControl \citep{lu2024scenecontrol}, we compute the Jensen-Shannon Divergence (JSD) metrics, which evaluate the distributional realism of the initial vehicle bounding box configurations by comparing $50,000$ real and generated scenes. The Jensen Shannon Divergence between two normalized histograms $p$ and $q$ is computed as
+\begin{align*}
+    \frac{D_{\text{KL}}(p || m) + D_{\text{KL}}(q || m)}{2},
+\end{align*}
+where $m$ is the pointwise mean of $p$ and $q$ and $D_{\text{KL}}$ is the KL-divergence. We compute the following features to compute JSDs:
+\begin{itemize}
+    \item \textbf{Nearest Distance} computes the nearest distance between each vehicle and its neighbours. We clip values between $(0,50)$m with a bin size of $1$m. We scale this JSD metric by 10 for readability.
+    \item \textbf{Lateral Deviation} computes the lateral deviation to the closest centerline, computed only over vehicles within $1.5$m of a lane centerline. We clip values between $(0,1.5)$m with a bin size of $0.1$m. We scale this JSD metric by 10.
+    \item \textbf{Angular Deviation} computes the angular deviation from the closest centerline, computed only over vehicles within $1.5$m of a lane centerline. We clip values between $(-200,200)$ degrees with a bin size of $5$ degrees. We scale this JSD metric by 100.
+    \item \textbf{Length} computes the lengths of all vehicles. We clip values between $(0,25)$m with a bin size of $0.1$m. We scale this JSD metric by 100.
+    \item \textbf{Width} computes the widths of all vehicles. We clip values between $(0,5)$m with a bin size of $0.1$m. We scale this JSD metric by 100.
+    \item \textbf{Speed} computes the speed of all vehicles. We clip values between $(0,50)$m with a bin size of $1$m. We scale this JSD metric by 100.
+\end{itemize}
+The total feature list length for computing each above JSD metric is $50,000\times \text{avg-num-vehicles-per-scene}$.
+
+\subsubsection{Behaviour Simulation JSD Metrics}
+
+Following CtRL-Sim \citep{rowe2024ctrlsim}, we compute JSD metrics for the following features:
+\begin{itemize}
+    \item \textbf{Linear speed} computes the speed of all agents at each timestep along the trajectory rollout. We use 200 uniformly spaced bins between 0 and 30 $m/s$.
+    \item \textbf{Angular speed} computes the angular speed (change in heading over time) of all agents at each timestep. We use 200 uniformly spaced bins between -50 and 50 degrees.
+    \item \textbf{Acceleration} computes the acceleration of all agents at each timestep. We use 200 uniformly spaced bins between -10 and 10.
+    \item \textbf{Nearest distance} computes the nearest distance between each vehicle and its neighbours at each timestep. We use 200 uniformly spaced bins between 0 and 40.
+\end{itemize}

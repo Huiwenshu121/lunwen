@@ -1,0 +1,150 @@
+% !TeX root = ../main.tex
+
+\chapter{结果分析}
+
+本章按照实验设计组织结果分析。本文使用已训练的 edge-mask AE checkpoint 和 LDM checkpoint 进行验证集推理，并将脚本输出的指标与可视化结果填入本章。实验输出保存在 \path{/workspace/paper/experiments/thesis_ae_epoch009_edge_mask_20260504_131129} 和 \path{/workspace/paper/experiments/thesis_epoch015_edge_mask_20260504_130951}。其中 AE 指标来自确定性 encoder--decoder 重建，LDM 指标来自同一验证集样本的 8 种 bottom edge-mask 条件生成对比。由于当前指标仍是单个验证样本上的可视化评估，本文将其作为方法有效性的初步证据，而不将其表述为完整验证集平均性能。
+
+\section{数据完整性检查结果}
+
+在训练模型之前，首先需要确认 edge-mask 数据本身满足任务定义。若数据中混入旧 partition 样本，或 \maskraw 与 \maskclass 映射错误，后续模型训练即使能收敛，也无法说明模型学到的是本文定义的 edge-mask 条件生成任务。因此，数据完整性检查是结果分析的第一部分。
+
+检查重点包括：initial 样本的 \texttt{sample\_kind=0}，\maskraw 为 0，\maskclass 为 -1；edge-mask 样本的 \texttt{sample\_kind=1}，\maskraw 位于 $1$ 到 $15$；训练集和验证集均覆盖全部 15 种原始掩码和 5 类等价掩码；推理输入来自验证集，并且每个 edge-mask 输入均同时包含非空条件区域和非空目标区域。
+
+\begin{table}[htbp]
+  \centering
+  \caption{edge-mask 数据覆盖统计}
+  \label{tab:data-check}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lllll}
+    \toprule
+    数据划分 & 文件数 & initial / edge-mask & mask 覆盖 & 检查结论 \\
+    \midrule
+    train & 973984 & 486992 / 486992 & raw 1--15，class 0--4 & 无缺失 raw mask \\
+    val & 76020 & 38010 / 38010 & raw 1--15，class 0--4 & 无缺失 raw mask \\
+    \bottomrule
+  \end{tabular}
+  }
+\end{table}
+
+表 \ref{tab:data-check} 的统计基于预处理目录中的文件名与 mask 编号规则，用于确认数据集中存在完整的 edge-mask 覆盖。本次 LDM 推理还生成了 \path{input_audit.csv}，其中验证样本路径包含 \path{/val/} 且文件名以 \path{validation.} 开头；8 个 edge-mask 输入的 \texttt{sample\_kind} 均为 1，\maskraw 分别为 4、5、6、7、12、13、14 和 15，条件 agent、目标 agent、条件 lane 和目标 lane 均非空。由此可排除本次结果来自训练集样本或旧 fixed partition 样本的可能。
+
+\section{自动编码器微调结果}
+
+AE 微调的目标是让编码器和解码器适配 edge-mask 样本，同时保持对完整场景的重建能力。本文使用原始 Waymo AE checkpoint 与 edge-mask 微调 AE checkpoint 对同一验证样本的 initial 输入和 8 种 edge-mask 输入进行确定性重建，重建时使用 posterior mean 而非随机采样。表 \ref{tab:ae-metrics} 汇总 edge-mask 输入上的平均误差，数值单位为米。
+
+\begin{table}[htbp]
+  \centering
+  \caption{AE 微调重建指标}
+  \label{tab:ae-metrics}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llllll}
+    \toprule
+    模型 & lane L1 & target lane L1 & agent XY L1 & target agent XY L1 & lane L1 ratio \\
+    \midrule
+    baseline AE & 0.1318 & 0.0981 & 0.1886 & 0.1395 & 1.0000 \\
+    edge-mask AE epoch9 & 0.0422 & 0.0369 & 0.1670 & 0.1525 & 0.3665 \\
+    \bottomrule
+  \end{tabular}
+  }
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{ae_reconstruction_summary.png}
+  \caption{AE 微调前后的重建效果对比}
+  \label{fig:ae-reconstruction-summary}
+\end{figure}
+
+表 \ref{tab:ae-metrics} 显示，edge-mask AE 在 lane 重建上明显优于原始 AE：整体 lane L1 从 0.1318 降至 0.0422，目标区域 lane L1 从 0.0981 降至 0.0369，整体 lane L1 约为 baseline 的 36.65\%。这说明微调后的 AE 更适合对 edge-mask 样本中的道路几何进行编码和解码。agent 误差的变化相对较小，其中 target agent XY L1 从 0.1395 增至 0.1525，说明 AE 微调主要改善了本文关注的路网 token 表示，对交通参与者位置重建没有同步获得同等幅度的收益。因此后续 LDM 结果分析更侧重 lane target L1 和可视化中的道路连续性。
+
+\section{潜空间扩散模型微调结果}
+
+LDM 微调结果是本文实验的核心。它需要回答两个问题：第一，模型是否能在固定 edge-mask 条件区域的前提下生成非条件区域；第二，微调 LDM 相比 baseline 是否更适应灵活掩码条件。本文在同一验证样本上构造 8 个 bottom 条带相关的 edge-mask 输入，对比 baseline\_origAE、baseline\_ftAE 和本文训练的 epoch15 LDM。指标为 LDM token 顺序下的 index-wise L1，适合在相同输入构造和排序策略下进行横向比较。
+
+\begin{table}[htbp]
+  \centering
+  \caption{LDM edge-mask 生成指标}
+  \label{tab:ldm-metrics}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lllll}
+    \toprule
+    模型 & target lane L1 & target agent XY L1 & lane L1 & agent XY L1 \\
+    \midrule
+    baseline\_origAE & 9.9907 & 15.9078 & 4.6185 & 10.6527 \\
+    baseline\_ftAE & 10.9847 & 14.2274 & 5.0006 & 9.3610 \\
+    epoch15 & 0.5111 & 4.7662 & 0.2987 & 3.2537 \\
+    \bottomrule
+  \end{tabular}
+  }
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.78\textheight,keepaspectratio]{ldm_generation_summary.png}
+  \caption{不同模型在 edge-mask 条件下的生成效果总览}
+  \label{fig:ldm-generation-summary}
+\end{figure}
+
+表 \ref{tab:ldm-metrics} 显示，baseline\_origAE 和 baseline\_ftAE 在 edge-mask 语义下的目标区域 lane L1 均接近 10 米，说明仅替换 AE 或直接使用原始 LDM 不能可靠处理新的条件生成任务。epoch15 LDM 的 target lane L1 降至 0.5111，target agent XY L1 降至 4.7662，相比两个 baseline 都有明显下降。结合图 \ref{fig:ldm-generation-summary} 可见，微调 LDM 能更稳定地利用边缘条件区域补全非条件区域，说明模型确实学习到了 \maskraw 条件和条件 token 覆写机制，而不是仅依赖 AE 表示变化。
+
+\section{不同掩码类型分析}
+
+不同 \maskclass 对模型的难度不同。单条带任务与原始固定半区外推最接近，但条件区域更窄；邻双条带和对双条带提供更多上下文，但生成区域形态不同；三条带任务中目标区域较小，模型需要在多个边界之间补全；四条带任务则更接近中心区域补全，需要利用四周上下文生成中间道路结构。
+
+\begin{table}[htbp]
+  \centering
+  \caption{不同掩码类别下的 epoch15 生成结果}
+  \label{tab:mask-class-results}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lllll}
+    \toprule
+    \maskclass & 类别 & 覆盖 raw mask & 平均 target lane L1 & 平均 target agent XY L1 \\
+    \midrule
+    0 & 单条带 & 4 & 1.6041 & 8.3822 \\
+    1 & 邻双条带 & 5, 6 & 0.9122 & 5.4471 \\
+    2 & 对双条带 & 12 & 0.0968 & 4.8753 \\
+    3 & 三条带 & 7, 13, 14 & 0.1521 & 3.5040 \\
+    4 & 四条带 & 15 & 0.1073 & 3.4657 \\
+    \bottomrule
+  \end{tabular}
+  }
+\end{table}
+
+表 \ref{tab:mask-class-results} 只统计本次 8 个 bottom edge-mask 输入，因此每类的样本数量有限，不能直接代表完整验证集分布。从该样本看，单条带 mask raw 4 的目标 lane L1 最大，说明当只保留下边缘条带时，模型需要生成更大范围的道路结构，任务难度更高；三条带和四条带任务的目标区域更小，lane 误差相对较低。对于路网图生成，某些类别可能数值误差不大但拓扑连接存在明显问题，因此仍需要结合可视化案例判断道路连续性和局部拓扑合理性。
+
+\section{可视化案例分析}
+
+可视化是路网图生成论文中非常重要的证据。本文建议使用统一颜色标记：条件区域道路使用一种颜色，生成区域道路使用另一种颜色，agent 使用不同形状或颜色区分，mask 区域用半透明背景标出。每个案例需要说明输入条件是什么、模型生成了什么、边界连接是否合理，以及与 baseline 相比是否有改善。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ldm_case_mask_raw_04.png}
+  \caption{单条带条件生成案例：\maskraw=4}
+  \label{fig:ldm-case-mask-04}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ldm_case_mask_raw_05.png}
+  \caption{邻双条带条件生成案例：\maskraw=5}
+  \label{fig:ldm-case-mask-05}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{ldm_case_mask_raw_15.png}
+  \caption{四条带条件生成案例：\maskraw=15}
+  \label{fig:ldm-case-mask-15}
+\end{figure}
+
+图 \ref{fig:ldm-case-mask-04}、图 \ref{fig:ldm-case-mask-05} 和图 \ref{fig:ldm-case-mask-15} 分别展示单条带、邻双条带和四条带输入下的生成结果。可视化中，epoch15 相比 baseline 更接近 GT/reference 的道路走向，且在条件边界附近更少出现大幅偏离。对于 \maskraw=15 的四条带输入，目标区域位于中心，模型需要利用四周上下文补全中间路网；该案例的 target lane L1 为 0.1073，说明在本样本上中心补全较为稳定。需要注意的是，当前图像仍只覆盖一个验证场景，后续若用于最终定稿，应补充更多 case 或完整验证集的 matched geometry metrics。
+
+\section{局限性讨论}
+
+当前方法仍有若干局限。第一，本文实现主要覆盖 Waymo AE/LDM 主路径，NuPlan 数据尚未同步 edge-mask preprocessing，因此跨数据集泛化尚不能充分验证。第二，当前每个原始场景只生成一个 edge-mask 样本，而不是展开全部 15 种原始掩码，虽然控制了训练成本，但可能限制某些少见掩码组合的学习充分性。第三，当前 AE 重建损失仍覆盖完整场景，尚未专门强化目标区域重建或边界一致性。第四，当前部分指标使用 token 顺序下的 index-wise 误差，这适合在相同排序策略下比较模型，但不能完全替代集合匹配和拓扑指标。第五，本章报告的 AE 和 LDM 指标来自一个验证场景及其 8 个 bottom edge-mask 变体，适合证明 pipeline 可运行和方法具有初步效果，但仍不足以作为最终完整评测。
+
+这些局限不会否定 edge-mask 条件生成的意义，但提示后续实验需要更全面。例如，可以加入 matched geometry metrics，单独统计边界处道路断裂率，或在训练数据中提高复杂掩码类别采样比例。若计算资源允许，也可以对每个场景展开全部 15 种掩码进行训练，以提高 raw mask 覆盖密度。
+
+\section{本章小结}
+
+本章基于实际运行结果给出了 edge-mask 数据覆盖、AE 重建和 LDM 条件生成的初步分析。数据层面，训练集和验证集均覆盖 15 种 raw mask 与 5 类 mask class；AE 层面，edge-mask 微调显著降低了 lane 重建误差；LDM 层面，epoch15 checkpoint 在同一验证样本的 8 种 edge-mask 输入上明显优于 baseline\_origAE 和 baseline\_ftAE。整体来看，实验结果支持本文提出的 edge-mask 条件生成框架具有可行性，但最终定稿仍建议补充更多验证样本上的统计结果。

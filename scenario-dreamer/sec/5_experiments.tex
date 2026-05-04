@@ -1,0 +1,131 @@
+\section{Experiments}
+
+% In this section, we validate Scenario Dreamer by assessing the quality of generated driving scenarios, and we confirm the algorithmic design choices with ablation experiments.
+
+\begin{table*}[ht]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}lccccccccccc@{}}
+\toprule
+& & Per-Scene & Num. & & \multicolumn{1}{c}{Perceptual Quality $\downarrow$} & \multicolumn{4}{c}{Urban Planning $\downarrow$} & Route Length $\uparrow$ & Endpoint Dist. $\downarrow$ \\
+\cmidrule(r){6-6} \cmidrule(r){7-10} \cmidrule(l){11-11} \cmidrule(l){12-12}
+Dataset & Method & Gen. Time (s) $\downarrow$  & Parameters & GPUh & FD & Conn. & Dens. & Reach & Conve. & (m) & (m) \\
+\midrule
+nuPlan & SLEDGE (DiT-L) \citep{chitta2024sledge} & $0.48$ & $539$M & $96$ & $1.89$ & $2.34$ & $2.43$ & $0.70$ & $2.44$ & $35.34$\std{$8.63$} & $0.47$\std{$0.32$} \\ 
+% & SLEDGE (DiT-L), From paper \citep{chitta2024sledge} & - & $539$M & & 
+% $2.35$ & $3.52$ & $0.88$ & $3.10$ & $32.51$\std{$9.93$} & - \\ 
+% & SLEDGE (DiT-XL), From paper \citep{chitta2024sledge} & - & $769$M & & $0.27$ & $2.47$ & $0.20$ & $0.47$ & $35.37$\std{$10.28$} & - \\ 
+& SLEDGE (DiT-XL) \citep{chitta2024sledge} & 0.67 & $769$M & $960$ & $1.44$ & $1.67$ & $1.74$ & $0.51$ & $1.68$ & $35.83$\std{$8.35$} & $0.42$\std{$0.29$} \\ 
+\cmidrule(l){2-12}
+& Scenario Dreamer (B) & \boldmath{$0.09$} & $377$M & $96$ & $1.05$ & $0.28$ & $0.45$ & $0.07$ & \boldmath{$0.14$} & \boldmath{$37.04$\std{$10.21$}} & $0.32$\std{$0.80$} \\
+& Scenario Dreamer (L) & $0.16$ & $679$M & $256$ & \boldmath{$0.67$} & \boldmath{$0.18$} & \boldmath{$0.43$} & \boldmath{$0.03$} & $0.33$ & $36.87$\std{$10.37$} & \boldmath{$0.25$\std{$0.71$}} \\
+% & Scenario Dreamer (L) \textbf{+ Guidance} & $0.19$ & $679$M & $0.57$ & $0.21$ & $0.47$ & $0.03$ & $0.27$ & $36.58$\std{$9.84$} & $0.21$\std{$0.48$} \\
+\midrule
+\midrule
+Waymo & DriveSceneGen (GT Raster)$^*$ \citep{sun2024drivescenegen} & - & - & - & $40.59$ & $4.53$ & $1.18$ & $0.64$ & $5.58$ & \boldmath{$41.61$\std{$18.61$}} & \boldmath{$0.01$\std{$0.00$}} \\
+\cmidrule(l){2-12}
+& Scenario Dreamer (B) & \boldmath{$0.08$} & $376$M & $96$ & $1.61$ & $0.17$ & $1.05$ & $0.56$ & $3.81$ & $38.23$\std{$12.78$} & $0.32$\std{$0.90$} \\
+& Scenario Dreamer (L) & $0.16$ & $678$M & $256$ & \boldmath{$1.38$} & \boldmath{$0.03$} & \boldmath{$0.95$} & \boldmath{$0.28$} & \boldmath{$2.05$} & $38.92$\std{$13.56$} & $0.21$\std{$0.75$} \\
+% & Scenario Dreamer (L) \textbf{+ Guidance} & 0.19 & 678M & $2.57$ & $0.09$ & $0.77$ & $0.25$ & $1.76$ & $38.86$\std{$13.79$} & $0.21$\std{$0.76$} \\
+\bottomrule
+\end{tabular}
+}
+\caption{Assessment of lane graph generation evaluated on the Waymo Open Motion and nuPlan test datasets. For each metric and dataset, the best method is \textbf{bolded}. $^*$ denotes privileged version of the method.} 
+\label{tab:lanegraphgenerationresults}
+\end{table*}
+
+
+\begin{table*}[ht]
+\centering
+\resizebox{0.7\textwidth}{!}{
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& & \multicolumn{6}{c}{Distributional JSD $\downarrow$} & Collision Rate $\downarrow$ \\ % & Offroad Rate $\downarrow$ \\
+\cmidrule(r){3-8} \cmidrule(l){9-9} % \cmidrule(l){10-10}
+Dataset & Method & Near. Dist. & Lat. Dev. & Ang. Dev. & Len. & Wid. & Speed & (\%) \\ % & (\%) \\
+\midrule
+nuPlan & SLEDGE (DiT-L) \citep{chitta2024sledge} & $0.53$ & $0.63$ & $3.60$ & $11.84$ & $10.16$ & $0.46$ & $22.3$ \\ % & $39.8$ \\
+& SLEDGE (DiT-XL) \citep{chitta2024sledge} & 0.49 & 0.49 & 3.26 & 11.16 & 10.29 & 0.47 & 21.2 \\ % & \\
+% & SLEDGE (DiT-XL) \citep{chitta2024sledge} &&&&&&&&& \\ 
+\cmidrule(l){2-9}
+& Scenario Dreamer (B) & $0.12$ & $0.15$ & \boldmath{$0.17$} & \boldmath{$0.22$} & \boldmath{$0.14$} & $0.07$ & $11.9$ \\ % & \underline{$27.4$} \\
+& Scenario Dreamer (L) & \boldmath{$0.09$} & \boldmath{$0.11$} & $0.18$ & $0.25$ & $0.17$ & \boldmath{$0.06$} & \boldmath{$9.3$} \\ % & \boldmath{$26.3$} \\
+% & Scenario Dreamer (L) \textbf{+ Guidance}  & - & - & - & - & - & - & - & - \\
+\midrule 
+\midrule
+Waymo & DriveSceneGen (GT Raster)$^*$ \citep{sun2024drivescenegen} & $0.63$ & $1.01$ & $2.43$ & $58.86$ & $54.51$ & $18.70$ & \boldmath{$0.2$} \\
+\cmidrule(l){2-9}
+& Scenario Dreamer (B) & $0.07$ & $0.07$ & \boldmath{$0.07$} & \boldmath{$0.40$} & \boldmath{$0.25$} & \boldmath{$0.36$} & $5.4$ \\ % & $17.3$ \\
+& Scenario Dreamer (L) & \boldmath{$0.06$} & \boldmath{$0.05$} & \boldmath{$0.07$} & $0.42$ & \boldmath{$0.25$} & $0.38$ & $4.8$ \\ % & $16.0$ \\ 
+% & Scenario Dreamer (L) \textbf{+ Guidance} &&&&&&&& \\ 
+\bottomrule
+\end{tabular}
+}
+\caption{Assessment of initial agent bounding box generation evaluated on the Waymo Open Motion and nuPlan test datasets. $^*$ denotes privileged version of the method.}
+\vspace{-10pt}
+\label{tab:agentgenerationresults}
+\end{table*}
+
+
+\begin{table*}[ht]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+& Per-Scene & Perceptual Quality $\downarrow$ & \multicolumn{4}{c}{Urban Planning $\downarrow$} & Route Length $\uparrow$ & Endpoint Dist. $\downarrow$ \\
+\cmidrule(r){3-3} \cmidrule(r){4-7} \cmidrule(l){8-8} \cmidrule(l){9-9}
+Method & Gen. Time (s) & FD & Conn. & Dens. & Reach & Conve. & (m) & (m) \\
+\midrule
+Scenario Dreamer (Non-factorized) & $0.20$ & $1.21$ & $0.51$ & $0.67$ & $0.16$ & $0.55$ & $36.71$\std{$9.95$} & $0.37$\std{$0.76$} & \\
+Scenario Dreamer (No lane ordering) & \boldmath{$0.09$} & $1.36$ & $0.60$ & \boldmath{$0.07$} & $0.21$ & $0.71$ & $36.70$\std{$9.94$} & $0.35$\std{$0.74$} & \\
+Scenario Dreamer (Heuristic topology) & \boldmath{$0.09$} & \boldmath{$1.05$} & \boldmath{$0.28$} & $0.44$ & $0.12$ & $0.60$ & \boldmath{$37.13$\std{$9.85$}} & \boldmath{$0.30$\std{$0.23$}} & \\
+\midrule
+Scenario Dreamer & \boldmath{$0.09$} & \boldmath{$1.05$} & \boldmath{$0.28$} & $0.45$ & \boldmath{$0.07$} & \boldmath{$0.14$} & $37.04$\std{$10.21$} & $0.32$\std{$0.80$} & \\
+\bottomrule
+\end{tabular}
+}
+\caption{Ablation experiments validating the design choices of Scenario Dreamer (B) for lane graph generation on the nuPlan dataset.}
+\vspace{-10pt}
+\label{tab:ablations}
+\end{table*}
+
+\begin{table}[h]
+\centering
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{@{}clccccc@{}}
+\toprule
+Other Agent Beh. & Test Env. & Avg. Route Len. (m) &  Coll. (\%) & Offroad (\%) & Succ. (\%) \\
+\cmidrule(l){1-3} \cmidrule(l){4-6}
+Log Replay & Waymo Test & 55 & $29.3$\std{$0.6$} & $6.9$\std{$0.8$} & $63.8$\std{$0.8$} \\
+CtRL-Sim (Pos. Tilt) & Waymo Test & 55 & $35.7$\std{$0.7$} & $4.9$\std{$0.9$} & $59.4$\std{$0.4$} \\
+\midrule
+CtRL-Sim (Pos. Tilt) & SD (55m) & 55 & $33.8$\std{$1.2$} & $6.4$\std{$0.7$} & $59.8$\std{$1.7$} \\
+CtRL-Sim (Pos. Tilt) & SD (100m) & 100 & $52.8$\std{$1.4$} & $9.1$\std{$1.6$} & $38.2$\std{$1.9$} \\
+CtRL-Sim (Neg. Tilt) & SD (100m) & 100 & $59.0$\std{$1.3$} & $9.0$\std{$0.8$} & $32.1$\std{$1.3$} \\
+\bottomrule
+\end{tabular}
+}
+\caption{\textbf{RL Planner Results.} PPO agents are trained in GPUDrive on 100 Waymo scenes and evaluated on 250 scenes (Waymo test scenes or 55m/100m-route Scenario Dreamer (SD) scenes). mean\std{\text{std}} reported over 5 seeds.}
+\label{tab:sim_results}
+\vspace{-15pt}
+\end{table}
+
+\textbf{Datasets} The Scenario Dreamer latent diffusion model is separately trained on both the Waymo Open Motion Dataset \citep{ettinger2021womd} and the nuPlan dataset \citep{caesar2024nuplan}. For Waymo, our model captures vehicles, pedestrians, and cyclists, and we process the lane centerlines and their connectivity, excluding other map elements. For nuPlan, we model vehicles, pedestrians and static objects, and we process the lane centerlines, lane connectivity, and traffic light states. For both datasets, we use a $64$m $\times 64$m FOV centered on the ego vehicle and centerlines are processed using the compression algorithm from \citet{chitta2024sledge}, detailed in the Appendix. 
+
+\textbf{Metrics} To evaluate the quality of initial scene generations, we assess our methods on both lane graph generation and initial agent bounding box generation tasks. For lane graph generation, we report \textbf{Urban Planning} metrics, following prior works \citep{mi2021hdmapgen, sun2024drivescenegen, chitta2024sledge}. These metrics measure the distributional realism of the generated lane graph connectivity by computing Frechet distances on node features for nodes with degree $\neq 2$, referred to as \textit{key points}. The following features are computed: \textit{Connectivity} computes the degrees of all key points across the lane graphs; \textit{Density} computes the number of key points in each lane graph; \textit{Reach} computes the number of available paths from each keypoint to others; and \textit{Convenience} computes the Dijsktra path lengths for all valid paths between key points. As in \citet{chitta2024sledge}, the Urban Planning metrics are scaled by suitable powers of 10 for readability. \textbf{Frechet Distance (FD)} measures the perceptual quality of the generated spatial lane positions by computing Frechet distances between the penultimate layer lane embeddings of a separately trained Scenario Dreamer autoencoder model. We additionally measure the longest \textbf{Route Length} by traversing the generated lane graph from the origin, and \textbf{Endpoint Distance}, which measures the average distance between the endpoint of lane $i$ and starting point of lane $j$ for all predicted successor edges $(i,j)$ in the generated lane graphs. All lane graph generation metrics are computed on $50$k real lane graphs and $50$k ground-truth test lane graphs. 
+
+For initial agent generation, we focus on the distributional realism of vehicles, reporting Jensen-Shannon Divergence (\textbf{JSD}) metrics as in \citet{lu2024scenecontrol}, including:  \textit{Nearest Dist.} between each vehicle and its neighbours, \textit{Lateral Dev.} from the closest centerlines, \textit{Angular Dev.} from the closest centerline, \textit{Length} and \textit{Width} of the vehicles, and \textit{Speed} of the vehicles. The JSD metrics are computed over $50$k real and generated scenes and scaled by suitable powers of 10. We also report the \textbf{Collision  Rate} of the agent bounding boxes. Behaviour simulation metrics are similar to that of the agent generation, with details in the Appendix.
+
+\textbf{Methods under Comparison} We evaluate Scenario Dreamer against competitive diffusion-based methods for initial scene generation on both the nuPlan and Waymo datasets. For nuPlan, we compare with the SLEDGE DiT-L and DiT-XL models \citep{chitta2024sledge}, retraining them following their open-source code. SLEDGE encodes driving scenes into a latent space using an image rasterization scheme, which is then modeled by a latent diffusion process and decoded in a vectorized format. On the Waymo dataset, we benchmark against DriveSceneGen \citep{sun2024drivescenegen}. However, in our experiments, the DriveSceneGen diffusion model did not converge, so we instead use a privileged version that provides an \textit{upper bound} on DriveSceneGen’s performance by rasterizing $50$k ground-truth training scenes following their rasterization pipeline and decoding them with DriveSceneGen’s vectorization post-processing. Notably, Scenario Dreamer is the only model that fully processes scene elements in a vectorized manner. For behaviour simulation, we compare CtRL-Sim against the rule-based IDM \citep{treiber2000idm} and a data-driven baseline Trajeglish \citep{philion2024trajeglish}, with quantitative and qualitative results reported in the Appendix. The Scenario Dreamer latent diffusion model is available in two sizes: the base model (B) with 377M parameters, trained over 24 hours on 4 A100 GPUs, and the large model (L) with 679M parameters, trained over 32 hours on 8 A100 GPUs. Additional model details are provided in the Appendix.
+
+\textbf{Results} Table \ref{tab:lanegraphgenerationresults} reports the lane graph generation results on the nuPlan and Waymo datasets, along with per-scene generation times, parameter counts, and diffusion model GPU training hours (GPUh) for each method. On the nuPlan dataset, Scenario Dreamer outperforms SLEDGE across all lane graph generation metrics. Notably, the smaller Scenario Dreamer base model surpasses SLEDGE's largest DiT-XL model on every metric, with approximately $2\times$ fewer parameters, $7\times$ lower inference latency, and $10\times$ fewer GPU training hours. We note that our reproduction of the SLEDGE DiT-XL model underperformed the results reported in \citet{chitta2024sledge}. Nevertheless, Scenario Dreamer (L) still outperforms the  published results in \citet{chitta2024sledge} across all metrics. These results highlight the effectiveness of the vectorized design for lane graph generation. 
+
+The vectorized processing enhances efficiency by focusing parameters directly on the relevant vectorized scene elements rather than processing empty pixels and is not sensitive to the specific rasterization scheme that is employed. With vectorized processing, each latent corresponds to a scene element, allowing the model to effectively capture and learn the interactions between scene elements. Practically, this results in Scenario Dreamer's latent diffusion model being substantially more efficient than SLEDGE, as the vectorized latent representation requires far fewer Transformer layers to model effectively. Concretely, the largest SLEDGE diffusion model requires 28 Transformer layers for processing, whereas Scenario Dreamer's largest latent diffusion model requires only $6$ lane to lane attention layers. On the Waymo dataset, Scenario Dreamer outperforms the privileged version of the DriveSceneGen model on the Urban Planning and perceptual metrics. This advantage is attributed to substantial errors introduced by vectorizing a rasterized scene as a postprocessing step as done by DriveSceneGen, underscoring the importance of directly processing vectorized elements within the model itself. 
+
+Table \ref{tab:agentgenerationresults} presents the results on agent generation on the nuPlan and Waymo datasets. Consistent with the lane graph generation results, the Scenario Dreamer model achieves more realistic agent configurations, as reflected by lower JSD metrics and fewer collisions compared to related methods. In the Appendix, we visualize a random sample of Scenario Dreamer, SLEDGE, and privileged DriveSceneGen generated scenes, where Scenario Dreamer scenes exhibit visually more realistic lane graph and agent configurations. We attribute these improvements to the model’s vectorized scene processing approach.
+
+Table \ref{tab:ablations} reports ablation experiments examining the impact of key architectural design choices. First, when we replace the learned lane connectivity prediction task with heuristic labels based on lane endpoint distances and relative orientations (\textit{Heuristic topology}), Scenario Dreamer shows degraded performance on the Reach and Connectivity Urban Planning metrics, which best reflect the realism of lane graph connectivity. This result indicates that learning lane connectivity directly outperforms post-processing heuristics. Additionally, removing the proposed lane ordering (\textit{No lane ordering}) introduces permutation ambiguity, which reduces the generation quality. Finally, we trained a non-factorized Scenario Dreamer diffusion model (\textit{Non-factorized}) with a comparable parameter count and observed that factorized processing not only enhances performance but also reduces inference latency by approximately $2\times$, underscoring the effectiveness of the factorized design.
+
+% Table \ref{tab:sim_results} reports planning results with an RL planner that is trained in GPUDrive \citep{eugene2024gpudrive} on 1000 Waymo training scenes that are processed in a format compatible with Scenario Dreamer simulation environments. We evaluate the RL planner in generative Scenario Dreamer environments (\textit{SD (55m), SD (100m)}) and non-generative Waymo test environments (\textit{Waymo Test}). For fair comparison, we process Waymo maps as a centerline map as in Scenario Dreamer, and ignore other map elements. We observe that replacing non-reactive log replay agent behaviours with reactive CtRL-Sim behaviours has marginal impact on the RL policy's performance (Row 1 vs. Row 2), thus confirming the realism of the CtRL-Sim agent behaviours. To validate the realism of the Scenario Dreamer generated environments, we show that evaluating RL agents on generated scenarios via Scenario Dreamer with route lengths equal to the average route length of the Waymo test scenes (55m) shows comparable planner performance (Row 2 vs. Row 3). A key strength of Scenario Dreamer is generating scenes of arbitrary size. We show that generating larger maps and increasing route lengths to 100m significantly degrades the policy performance (Row 3 vs. Row 4), and negative tilting of CtRL-Sim further degrades policy performance (Row 4 vs. Row 5), thus confirming that the RL planning agents are challenged on the long and adversarial Scenario Dreamer environments.
+
+Table \ref{tab:sim_results} summarizes the performance of a PPO \citep{schulman2017proximal} planner trained in GPUDrive \citep{eugene2024gpudrive} on 100 Waymo training scenes, reformatted to be compatible with Scenario Dreamer simulation environments. We evaluate this planner in both generative Scenario Dreamer environments with 55m \textit{(SD (55m))} and 100m (\textit{SD (100m))} routes and in non-generative Waymo test environments \textit{(Waymo Test)}. For consistency, the Waymo maps are processed to retain only centerlines, ignoring other map elements. We measure collision rate (\textit{Coll.}) with other agents, offroad rate (\textit{Offroad}) based on a lateral deviation of more than 2.5m from the route, and success rate (\textit{Succ.}) determined by whether the planner completes the route. The results indicate that replacing non-reactive log replay agent behaviors with reactive CtRL-Sim behaviors has only a marginal impact on the RL policy’s performance (Row 1 vs. Row 2), underscoring the realism of CtRL-Sim. Moreover, evaluating the RL agents on Scenario Dreamer-generated environments with 55m routes—matching the average route length of the Waymo test scenes—yields comparable planner performance (Row 2 vs. Row 3), further affirming the fidelity of Scenario Dreamer. We show that increasing the route length to 100m notably degrades policy performance (Row 3 vs. Row 4), and negative tilting of CtRL-Sim further exacerbates this effect (Row 4 vs. Row 5), highlighting how longer and more adversarial scenarios challenge the RL planner.

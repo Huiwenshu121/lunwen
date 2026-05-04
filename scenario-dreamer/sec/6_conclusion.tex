@@ -1,0 +1,7 @@
+\section{Conclusion}
+
+We present Scenario Dreamer, a fully data-driven generative simulator for autonomous driving planners.
+At its core, Scenario Dreamer is comprised of an initial scene generator and a return-conditioned multi-agent Transformer behaviour model.
+A key novelty of this work is the vectorized latent diffusion model, enabling efficient and effective scene generation compared to rasterized scene encoding approaches. We hope that the Scenario Dreamer framework can be the foundation of future research on fully data-driven generative simulators for autonomous driving research and development.
+
+\textbf{Limitations} We observed qualitatively that the  traffic light signaling of lanes did not always provide valid traffic logic. Furthermore, Scenario Dreamer currently only generates centerline maps. In the future, we plan to generate other road element types (e.g., road edges, crosswalks).

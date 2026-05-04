@@ -1,0 +1,468 @@
+\begin{thebibliography}{92}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abramson et~al.(2024)Abramson, Adler, Dunger, Evans, Green, Pritzel, Ronneberger, Willmore, Ballard, Bambrick, Bodenstein, Evans, Hung, O’Neill, Reiman, Tunyasuvunakool, Wu, Žemgulytė, Arvaniti, Beattie, Bertolli, Bridgland, Cherepanov, Congreve, Cowen-Rivers, Cowie, Figurnov, Fuchs, Gladman, Jain, Khan, Low, Perlin, Potapenko, Savy, Singh, Stecula, Thillaisundaram, Tong, Yakneen, Zhong, Zielinski, Žídek, Bapst, Kohli, Jaderberg, Hassabis, and Jumper]{Abramson2024}
+Josh Abramson, Jonas Adler, Jack Dunger, Richard Evans, Tim Green, Alexander Pritzel, Olaf Ronneberger, Lindsay Willmore, Andrew~J. Ballard, Joshua Bambrick, Sebastian~W. Bodenstein, David~A. Evans, Chia-Chun Hung, Michael O’Neill, David Reiman, Kathryn Tunyasuvunakool, Zachary Wu, Akvilė Žemgulytė, Eirini Arvaniti, Charles Beattie, Ottavia Bertolli, Alex Bridgland, Alexey Cherepanov, Miles Congreve, Alexander~I. Cowen-Rivers, Andrew Cowie, Michael Figurnov, Fabian~B. Fuchs, Hannah Gladman, Rishub Jain, Yousuf~A. Khan, Caroline M.~R. Low, Kuba Perlin, Anna Potapenko, Pascal Savy, Sukhdeep Singh, Adrian Stecula, Ashok Thillaisundaram, Catherine Tong, Sergei Yakneen, Ellen~D. Zhong, Michal Zielinski, Augustin Žídek, Victor Bapst, Pushmeet Kohli, Max Jaderberg, Demis Hassabis, and John~M. Jumper.
+\newblock Accurate structure prediction of biomolecular interactions with alphafold 3.
+\newblock \emph{Nature}, 2024.
+
+\bibitem[Ajay et~al.(2023)Ajay, Du, Gupta, Tenenbaum, Jaakkola, and Agrawal]{ajay2023decisiondiffuser}
+Anurag Ajay, Yilun Du, Abhi Gupta, Joshua~B. Tenenbaum, Tommi~S. Jaakkola, and Pulkit Agrawal.
+\newblock Is conditional generative modeling all you need for decision making?
+\newblock In \emph{ICLR}, 2023.
+
+\bibitem[Alonso et~al.(2024)Alonso, Jelley, Micheli, Kanervisto, Storkey, Pearce, and Fleuret]{alonso2024worldmodel}
+Eloi Alonso, Adam Jelley, Vincent Micheli, Anssi Kanervisto, Amos~J. Storkey, Tim Pearce, and Fran{\c{c}}ois Fleuret.
+\newblock Diffusion for world modeling: Visual details matter in atari.
+\newblock \emph{NeurIPS}, 2024.
+
+\bibitem[Bergamini et~al.(2021)Bergamini, Ye, Scheel, Chen, Hu, Pero, Osinski, Grimmett, and Ondruska]{bergamini2021simnet}
+Luca Bergamini, Yawei Ye, Oliver Scheel, Long Chen, Chih Hu, Luca~Del Pero, Blazej Osinski, Hugo Grimmett, and Peter Ondruska.
+\newblock Simnet: Learning reactive self-driving simulations from real-world observations.
+\newblock In \emph{ICRA}, 2021.
+
+\bibitem[Bruce et~al.(2024)Bruce, Dennis, Edwards, Parker{-}Holder, Shi, Hughes, Lai, Mavalankar, Steigerwald, Apps, Aytar, Bechtle, Behbahani, Chan, Heess, Gonzalez, Osindero, Ozair, Reed, Zhang, Zolna, Clune, de~Freitas, Singh, and Rockt{\"{a}}schel]{bruce2024genie}
+Jake Bruce, Michael~D. Dennis, Ashley Edwards, Jack Parker{-}Holder, Yuge Shi, Edward Hughes, Matthew Lai, Aditi Mavalankar, Richie Steigerwald, Chris Apps, Yusuf Aytar, Sarah Bechtle, Feryal M.~P. Behbahani, Stephanie C.~Y. Chan, Nicolas Heess, Lucy Gonzalez, Simon Osindero, Sherjil Ozair, Scott~E. Reed, Jingwei Zhang, Konrad Zolna, Jeff Clune, Nando de Freitas, Satinder Singh, and Tim Rockt{\"{a}}schel.
+\newblock Genie: Generative interactive environments.
+\newblock In \emph{ICML}, 2024.
+
+\bibitem[Cai et~al.(2020)Cai, Lee, Luo, and Hsu]{cai2020summit}
+Panpan Cai, Yiyuan Lee, Yuanfu Luo, and David Hsu.
+\newblock {SUMMIT:} {A} simulator for urban driving in massive mixed traffic.
+\newblock In \emph{ICRA}, 2020.
+
+\bibitem[Chen et~al.(2024{\natexlab{a}})Chen, Zhu, Yang, Wang, and Wang]{chen2024trafficsimsurvey}
+Di Chen, Meixin Zhu, Hao Yang, Xuesong Wang, and Yinhai Wang.
+\newblock Data-driven traffic simulation: {A} comprehensive review.
+\newblock \emph{{IEEE} Trans. Intell. Veh.}, 2024{\natexlab{a}}.
+
+\bibitem[Chen et~al.(2023)Chen, Deng, and Furukawa]{chen2023polydiffuse}
+Jiacheng Chen, Ruizhi Deng, and Yasutaka Furukawa.
+\newblock Polydiffuse: Polygonal shape reconstruction via guided set diffusion models.
+\newblock In \emph{NeurIPS}, 2023.
+
+\bibitem[Chen et~al.(2024{\natexlab{b}})Chen, Jiang, Gao, Liao, Xu, Zhang, Huang, Liu, and Wang]{chen2024vadv2}
+Shaoyu Chen, Bo Jiang, Hao Gao, Bencheng Liao, Qing Xu, Qian Zhang, Chang Huang, Wenyu Liu, and Xinggang Wang.
+\newblock Vadv2: End-to-end vectorized autonomous driving via probabilistic planning.
+\newblock \emph{arXiv}, 2024{\natexlab{b}}.
+
+\bibitem[Chen et~al.(2025)Chen, Zhang, Xie, Li, Zhang, Lu, and Zhang]{chen2025snerf}
+Yurui Chen, Junge Zhang, Ziyang Xie, Wenye Li, Feihu Zhang, Jiachen Lu, and Li Zhang.
+\newblock S-nerf++: Autonomous driving simulation via neural reconstruction and generation.
+\newblock \emph{IEEE TPAMI}, 2025.
+
+\bibitem[Chitta et~al.(2024)Chitta, Dauner, and Geiger]{chitta2024sledge}
+Kashyap Chitta, Daniel Dauner, and Andreas Geiger.
+\newblock {SLEDGE:} synthesizing driving environments with generative models and rule-based traffic.
+\newblock In \emph{ECCV}, 2024.
+
+\bibitem[Chu et~al.(2019)Chu, Li, Acuna, Kar, Shugrina, Wei, Liu, Torralba, and Fidler]{chu2019turtle}
+Hang Chu, Daiqing Li, David Acuna, Amlan Kar, Maria Shugrina, Xinkai Wei, Ming-Yu Liu, Antonio Torralba, and Sanja Fidler.
+\newblock Neural turtle graphics for modeling city road layouts.
+\newblock In \emph{ICCV}, 2019.
+
+\bibitem[Cornelisse and Vinitsky(2024)]{cornelisse2024hrppo}
+Daphne Cornelisse and Eugene Vinitsky.
+\newblock Human-compatible driving agents through data-regularized self-play reinforcement learning.
+\newblock \emph{Reinforcement Learning Journal}, 1, 2024.
+
+\bibitem[Dosovitskiy et~al.(2017)Dosovitskiy, Ros, Codevilla, L{\'{o}}pez, and Koltun]{codevilla2017carla}
+Alexey Dosovitskiy, Germ{\'{a}}n Ros, Felipe Codevilla, Antonio~M. L{\'{o}}pez, and Vladlen Koltun.
+\newblock {CARLA:} an open urban driving simulator.
+\newblock In \emph{CoRL}, 2017.
+
+\bibitem[Ettinger et~al.(2021)Ettinger, Cheng, Caine, Liu, Zhao, Pradhan, Chai, Sapp, Qi, Zhou, Yang, Chouard, Sun, Ngiam, Vasudevan, McCauley, Shlens, and Anguelov]{ettinger2021womd}
+Scott Ettinger, Shuyang Cheng, Benjamin Caine, Chenxi Liu, Hang Zhao, Sabeek Pradhan, Yuning Chai, Ben Sapp, Charles~R. Qi, Yin Zhou, Zoey Yang, Aurelien Chouard, Pei Sun, Jiquan Ngiam, Vijay Vasudevan, Alexander McCauley, Jonathon Shlens, and Dragomir Anguelov.
+\newblock Large scale interactive motion forecasting for autonomous driving : The waymo open motion dataset.
+\newblock In \emph{ICCV}, 2021.
+
+\bibitem[Feng et~al.(2023)Feng, Li, Peng, Tan, and Zhou]{feng2023trafficgen}
+Lan Feng, Quanyi Li, Zhenghao Peng, Shuhan Tan, and Bolei Zhou.
+\newblock Trafficgen: Learning to generate diverse and realistic traffic scenarios.
+\newblock In \emph{ICRA}, 2023.
+
+\bibitem[FHWA(2022)]{averagemiles}
+FHWA.
+\newblock Average annual miles per driver by age group.
+\newblock \url{https://www.fhwa.dot.gov/ohim/onh00/bar8.htm}, 2022.
+\newblock Accessed: 2024-09-17.
+
+\bibitem[Gao et~al.(2020)Gao, Sun, Zhao, Shen, Anguelov, Li, and Schmid]{gao2020vectornet}
+Jiyang Gao, Chen Sun, Hang Zhao, Yi Shen, Dragomir Anguelov, Congcong Li, and Cordelia Schmid.
+\newblock Vectornet: Encoding {HD} maps and agent dynamics from vectorized representation.
+\newblock In \emph{CVPR}, 2020.
+
+\bibitem[Gao et~al.(2024)Gao, Yang, Chen, Chitta, Qiu, Geiger, Zhang, and Li]{gao2024vista}
+Shenyuan Gao, Jiazhi Yang, Li Chen, Kashyap Chitta, Yihang Qiu, Andreas Geiger, Jun Zhang, and Hongyang Li.
+\newblock Vista: {A} generalizable driving world model with high fidelity and versatile controllability.
+\newblock In \emph{NeurIPS}, 2024.
+
+\bibitem[Girgis et~al.(2022)Girgis, Golemo, Codevilla, Weiss, D’Souza, Kahou, Heide, and Pal]{girgis2021autobots}
+Roger Girgis, Florian Golemo, Felipe Codevilla, Martin Weiss, Jim~Aldon D’Souza, Samira~Ebrahimi Kahou, Felix Heide, and Christopher~Joseph Pal.
+\newblock Latent variable sequential set transformers for joint multi-agent motion prediction.
+\newblock In \emph{ICLR}, 2022.
+
+\bibitem[Gulino et~al.(2023)Gulino, Fu, Luo, Tucker, Bronstein, Lu, Harb, Pan, Wang, Chen, Co{-}Reyes, Agarwal, Roelofs, Lu, Montali, Mougin, Yang, White, Faust, McAllister, Anguelov, and Sapp]{gulino2023waymax}
+Cole Gulino, Justin Fu, Wenjie Luo, George Tucker, Eli Bronstein, Yiren Lu, Jean Harb, Xinlei Pan, Yan Wang, Xiangyu Chen, John~D. Co{-}Reyes, Rishabh Agarwal, Rebecca Roelofs, Yao Lu, Nico Montali, Paul Mougin, Zoey Yang, Brandyn White, Aleksandra Faust, Rowan McAllister, Dragomir Anguelov, and Benjamin Sapp.
+\newblock Waymax: An accelerated, data-driven simulator for large-scale autonomous driving research.
+\newblock In \emph{NeurIPS}, 2023.
+
+\bibitem[Guo et~al.(2023)Guo, Gao, Zhou, Cai, and Shi]{guo2023scenedm}
+Zhiming Guo, Xing Gao, Jianlan Zhou, Xinyu Cai, and Botian Shi.
+\newblock Scenedm: Scene-level multi-agent trajectory generation with consistent diffusion models.
+\newblock \emph{arXiv}, 2023.
+
+\bibitem[Higgins et~al.(2017)Higgins, Matthey, Pal, Burgess, Glorot, Botvinick, Mohamed, and Lerchner]{higgins2017betavae}
+Irina Higgins, Loic Matthey, Arka Pal, Christopher Burgess, Xavier Glorot, Matthew Botvinick, Shakir Mohamed, and Alexander Lerchner.
+\newblock beta-{VAE}: Learning basic visual concepts with a constrained variational framework.
+\newblock In \emph{ICLR}, 2017.
+
+\bibitem[Ho et~al.(2020)Ho, Jain, and Abbeel]{ho2020ddpm}
+Jonathan Ho, Ajay Jain, and Pieter Abbeel.
+\newblock Denoising diffusion probabilistic models.
+\newblock In \emph{NeurIPS}, 2020.
+
+\bibitem[Hoogeboom et~al.(2022)Hoogeboom, Satorras, Vignac, and Welling]{hoogeboom2022edm}
+Emiel Hoogeboom, Victor~Garcia Satorras, Cl{\'{e}}ment Vignac, and Max Welling.
+\newblock Equivariant diffusion for molecule generation in 3d.
+\newblock In \emph{ICML}, 2022.
+
+\bibitem[Hu et~al.(2023)Hu, Russell, Yeo, Murez, Fedoseev, Kendall, Shotton, and Corrado]{hu2023gaia-1}
+Anthony Hu, Lloyd Russell, Hudson Yeo, Zak Murez, George Fedoseev, Alex Kendall, Jamie Shotton, and Gianluca Corrado.
+\newblock {GAIA-1:} {A} generative world model for autonomous driving.
+\newblock \emph{arXiv}, 2023.
+
+\bibitem[Hu et~al.(2024)Hu, Chai, Yang, Qian, Li, Shao, Zhang, Xu, and Liu]{hu2024gump}
+Yihan Hu, Siqi Chai, Zhening Yang, Jingyu Qian, Kun Li, Wenxin Shao, Haichao Zhang, Wei Xu, and Qiang Liu.
+\newblock Solving motion planning tasks with a scalable generative model.
+\newblock In \emph{ECCV}, 2024.
+
+\bibitem[Huang et~al.(2024)Huang, Zhang, Vaidya, Chen, Lv, and Fisac]{huang2024versatile}
+Zhiyu Huang, Zixu Zhang, Ameya Vaidya, Yuxiao Chen, Chen Lv, and Jaime~Fern{\'a}ndez Fisac.
+\newblock Versatile behavior diffusion for generalized traffic agent simulation.
+\newblock \emph{arXiv}, 2024.
+
+\bibitem[Igl et~al.(2022)Igl, Kim, Kuefler, Mougin, Shah, Shiarlis, Anguelov, Palatucci, White, and Whiteson]{igl2022symphony}
+Maximilian Igl, Daewoo Kim, Alex Kuefler, Paul Mougin, Punit Shah, Kyriacos Shiarlis, Dragomir Anguelov, Mark Palatucci, Brandyn White, and Shimon Whiteson.
+\newblock Symphony: Learning realistic and diverse agents for autonomous driving simulation.
+\newblock In \emph{ICRA}, 2022.
+
+\bibitem[Jiang et~al.(2023{\natexlab{a}})Jiang, Chen, Xu, Liao, Chen, Zhou, Zhang, Liu, Huang, and Wang]{jiang2023vad}
+Bo Jiang, Shaoyu Chen, Qing Xu, Bencheng Liao, Jiajie Chen, Helong Zhou, Qian Zhang, Wenyu Liu, Chang Huang, and Xinggang Wang.
+\newblock {VAD:} vectorized scene representation for efficient autonomous driving.
+\newblock In \emph{ICCV}, 2023{\natexlab{a}}.
+
+\bibitem[Jiang et~al.(2023{\natexlab{b}})Jiang, Cornman, Park, Sapp, Zhou, and Anguelov]{jiang2023motiondiffuser}
+Chiyu~{\textquotedblleft}Max{\textquotedblright} Jiang, Andre Cornman, Cheolho Park, Benjamin Sapp, Yin Zhou, and Dragomir Anguelov.
+\newblock Motiondiffuser: Controllable multi-agent motion prediction using diffusion.
+\newblock In \emph{CVPR}, 2023{\natexlab{b}}.
+
+\bibitem[Jiang et~al.(2024)Jiang, Bai, Cornman, Davis, Huang, Jeon, Kulshrestha, Lambert, Li, Zhou, Fuertes, Yuan, Tan, Zhou, and Anguelov]{jiang2024scenediffuser}
+Chiyu~Max Jiang, Yijing Bai, Andre Cornman, Christopher Davis, Xiukun Huang, Hong Jeon, Sakshum Kulshrestha, John~Wheatley Lambert, Shuangyu Li, Xuanyu Zhou, Carlos Fuertes, Chang Yuan, Mingxing Tan, Yin Zhou, and Dragomir Anguelov.
+\newblock Scenediffuser: Efficient and controllable driving simulation initialization and rollout.
+\newblock In \emph{NeurIPS}, 2024.
+
+\bibitem[Karnchanachari et~al.(2024)Karnchanachari, Geromichalos, Tan, Li, Eriksen, Yaghoubi, Mehdipour, Bernasconi, Fong, Guo, and Caesar]{caesar2024nuplan}
+Napat Karnchanachari, Dimitris Geromichalos, Kok~Seang Tan, Nanxiang Li, Christopher Eriksen, Shakiba Yaghoubi, Noushin Mehdipour, Gianmarco Bernasconi, Whye~Kit Fong, Yiluan Guo, and Holger Caesar.
+\newblock Towards learning-based planning: The nuplan benchmark for real-world autonomous driving.
+\newblock In \emph{ICRA}, 2024.
+
+\bibitem[Kazemkhani et~al.(2025)Kazemkhani, Pandya, Cornelisse, Shacklett, and Vinitsky]{eugene2024gpudrive}
+Saman Kazemkhani, Aarav Pandya, Daphne Cornelisse, Brennan Shacklett, and Eugene Vinitsky.
+\newblock {GPUD}rive: Data-driven, multi-agent driving simulation at 1 million {FPS}.
+\newblock In \emph{ICLR}, 2025.
+
+\bibitem[Kesting et~al.(2007)Kesting, Treiber, and Helbing]{kesting2007mobil}
+Arne Kesting, Martin Treiber, and Dirk Helbing.
+\newblock General lane-changing model mobil for car-following models.
+\newblock \emph{Transportation Research Record}, 1999\penalty0 (1):\penalty0 86--94, 2007.
+
+\bibitem[Kingma and Welling(2014)]{kingma2014vae}
+Diederik~P. Kingma and Max Welling.
+\newblock Auto-encoding variational bayes.
+\newblock In \emph{ICLR}, 2014.
+
+\bibitem[Lavington et~al.(2024)Lavington, Zhang, Lioutas, Niedoba, Liu, Green, Naderiparizi, Liang, Dabiri, {\'{S}}cibior, Zwartsenberg, and Wood]{lavington2024torchdrivenv}
+Jonathan~Wilder Lavington, Ke Zhang, Vasileios Lioutas, Matthew Niedoba, Yunpeng Liu, Dylan Green, Saeid Naderiparizi, Xiaoxuan Liang, Setareh Dabiri, Adam {\'{S}}cibior, Berend Zwartsenberg, and Frank Wood.
+\newblock Torchdriveenv: {A} reinforcement learning benchmark for autonomous driving with reactive, realistic, and diverse non-playable characters.
+\newblock \emph{arXiv}, 2024.
+
+\bibitem[Lee et~al.(2022)Lee, Nachum, Yang, Lee, Freeman, Guadarrama, Fischer, Xu, Jang, Michalewski, and Mordatch]{lee2022multigamedt}
+Kuang{-}Huei Lee, Ofir Nachum, Mengjiao Yang, Lisa Lee, Daniel Freeman, Sergio Guadarrama, Ian Fischer, Winnie Xu, Eric Jang, Henryk Michalewski, and Igor Mordatch.
+\newblock Multi-game decision transformers.
+\newblock In \emph{NeurIPS}, 2022.
+
+\bibitem[Leurent(2018)]{highway-env}
+Edouard Leurent.
+\newblock An environment for autonomous driving decision-making.
+\newblock \url{https://github.com/eleurent/highway-env}, 2018.
+
+\bibitem[Li et~al.(2023)Li, Peng, Feng, Zhang, Xue, and Zhou]{li2023metadrive}
+Quanyi Li, Zhenghao Peng, Lan Feng, Qihang Zhang, Zhenghai Xue, and Bolei Zhou.
+\newblock Metadrive: Composing diverse driving scenarios for generalizable reinforcement learning.
+\newblock \emph{IEEE TPAMI}, 2023.
+
+\bibitem[Li et~al.(2024)Li, Yuan, Zhang, Yan, Shen, Wang, and Yang]{li2024choosesim}
+Yueyuan Li, Wei Yuan, Songan Zhang, Weihao Yan, Qiyuan Shen, Chunxiang Wang, and Ming Yang.
+\newblock Choose your simulator wisely: {A} review on open-source simulators for autonomous driving.
+\newblock \emph{{IEEE} Trans. Intell. Veh.}, 2024.
+
+\bibitem[Liang et~al.(2020)Liang, Yang, Hu, Chen, Liao, Feng, and Urtasun]{liang2020lanegcn}
+Ming Liang, Bin Yang, Rui Hu, Yun Chen, Renjie Liao, Song Feng, and Raquel Urtasun.
+\newblock Learning lane graph representations for motion forecasting.
+\newblock In \emph{ECCV}, 2020.
+
+\bibitem[Liao et~al.(2023)Liao, Chen, Wang, Cheng, Zhang, Liu, and Huang]{liao2023maptr}
+Bencheng Liao, Shaoyu Chen, Xinggang Wang, Tianheng Cheng, Qian Zhang, Wenyu Liu, and Chang Huang.
+\newblock Maptr: Structured modeling and learning for online vectorized {HD} map construction.
+\newblock In \emph{ICLR}, 2023.
+
+\bibitem[Liao et~al.(2025)Liao, Chen, Zhang, Jiang, Zhang, Liu, Huang, and Wang]{liao2025maptrv2}
+Bencheng Liao, Shaoyu Chen, Yunchi Zhang, Bo Jiang, Qian Zhang, Wenyu Liu, Chang Huang, and Xinggang Wang.
+\newblock Maptrv2: An end-to-end framework for online vectorized {HD} map construction.
+\newblock \emph{Int. J. Comput. Vis.}, 2025.
+
+\bibitem[Ljungbergh et~al.(2024)Ljungbergh, Tonderski, Johnander, Caesar, {\AA}str{\"{o}}m, Felsberg, and Petersson]{ljungbergh2024neuroncap}
+William Ljungbergh, Adam Tonderski, Joakim Johnander, Holger Caesar, Kalle {\AA}str{\"{o}}m, Michael Felsberg, and Christoffer Petersson.
+\newblock Neuroncap: Photorealistic closed-loop safety testing for autonomous driving.
+\newblock \emph{ECCV}, 2024.
+
+\bibitem[Lu et~al.(2024)Lu, Wong, Zhang, Suo, and Urtasun]{lu2024scenecontrol}
+Jack Lu, Kelvin Wong, Chris Zhang, Simon Suo, and Raquel Urtasun.
+\newblock Scenecontrol: Diffusion for controllable traffic scene generation.
+\newblock In \emph{ICRA}, 2024.
+
+\bibitem[Mahjourian et~al.(2024)Mahjourian, Mu, Likhosherstov, Mougin, Huang, Messias, and Whiteson]{whiteson2024unigen}
+Reza Mahjourian, Rongbing Mu, Valerii Likhosherstov, Paul Mougin, Xiukun Huang, Jo{\~{a}}o~V. Messias, and Shimon Whiteson.
+\newblock Unigen: Unified modeling of initial agent states and trajectories for generating autonomous driving scenarios.
+\newblock In \emph{ICRA}, 2024.
+
+\bibitem[Mi et~al.(2021)Mi, Zhao, Nash, Jin, Gao, Sun, Schmid, Shavit, Chai, and Anguelov]{mi2021hdmapgen}
+Lu Mi, Hang Zhao, Charlie Nash, Xiaohan Jin, Jiyang Gao, Chen Sun, Cordelia Schmid, Nir Shavit, Yuning Chai, and Dragomir Anguelov.
+\newblock Hdmapgen: {A} hierarchical graph generative model of high definition maps.
+\newblock In \emph{CVPR}, 2021.
+
+\bibitem[Ngiam et~al.(2022)Ngiam, Vasudevan, Caine, Zhang, Chiang, Ling, Roelofs, Bewley, Liu, Venugopal, Weiss, Sapp, Chen, and Shlens]{ngiam2022scenetransformer}
+Jiquan Ngiam, Vijay Vasudevan, Benjamin Caine, Zhengdong Zhang, Hao{-}Tien~Lewis Chiang, Jeffrey Ling, Rebecca Roelofs, Alex Bewley, Chenxi Liu, Ashish Venugopal, David~J. Weiss, Ben Sapp, Zhifeng Chen, and Jonathon Shlens.
+\newblock Scene transformer: {A} unified architecture for predicting future trajectories of multiple agents.
+\newblock In \emph{ICLR}, 2022.
+
+\bibitem[Nichol and Dhariwal(2021)]{nichol2021improvedddpm}
+Alexander~Quinn Nichol and Prafulla Dhariwal.
+\newblock Improved denoising diffusion probabilistic models.
+\newblock In \emph{ICML}, 2021.
+
+\bibitem[Ost et~al.(2021)Ost, Mannan, Thuerey, Knodt, and Heide]{ost2021nsg}
+Julian Ost, Fahim Mannan, Nils Thuerey, Julian Knodt, and Felix Heide.
+\newblock Neural scene graphs for dynamic scenes.
+\newblock In \emph{CVPR}, 2021.
+
+\bibitem[Peebles and Xie(2023)]{Peebles2022DiT}
+William Peebles and Saining Xie.
+\newblock Scalable diffusion models with transformers.
+\newblock In \emph{ICCV}. {IEEE}, 2023.
+
+\bibitem[Philion et~al.(2024)Philion, Peng, and Fidler]{philion2024trajeglish}
+Jonah Philion, Xue~Bin Peng, and Sanja Fidler.
+\newblock Trajeglish: Traffic modeling as next-token prediction.
+\newblock In \emph{ICLR}, 2024.
+
+\bibitem[Pronovost et~al.(2023)Pronovost, Ganesina, Hendy, Wang, Morales, Wang, and Roy]{pronovost2023scenariodiffusion}
+Ethan Pronovost, Meghana~Reddy Ganesina, Noureldin Hendy, Zeyu Wang, Andres Morales, Kai Wang, and Nick Roy.
+\newblock Scenario diffusion: Controllable driving scenario generation with diffusion.
+\newblock In \emph{NeurIPS}, 2023.
+
+\bibitem[Ramesh et~al.(2022)Ramesh, Dhariwal, Nichol, Chu, and Chen]{ramesh2022dalle}
+Aditya Ramesh, Prafulla Dhariwal, Alex Nichol, Casey Chu, and Mark Chen.
+\newblock Hierarchical text-conditional image generation with {CLIP} latents.
+\newblock \emph{arXiv}, 2022.
+
+\bibitem[Rombach et~al.(2022)Rombach, Blattmann, Lorenz, Esser, and Ommer]{rombach2021ldm}
+Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and Bj{\"{o}}rn Ommer.
+\newblock High-resolution image synthesis with latent diffusion models.
+\newblock In \emph{CVPR}, 2022.
+
+\bibitem[Rowe et~al.(2023)Rowe, Ethier, Dykhne, and Czarnecki]{rowe2023fjmp}
+Luke Rowe, Martin Ethier, Eli-Henry Dykhne, and Krzysztof Czarnecki.
+\newblock {FJMP:} factorized joint multi-agent motion prediction over learned directed acyclic interaction graphs.
+\newblock In \emph{CVPR}, 2023.
+
+\bibitem[Rowe et~al.(2024)Rowe, Girgis, Gosselin, Carrez, Golemo, Heide, Paull, and Pal]{rowe2024ctrlsim}
+Luke Rowe, Roger Girgis, Anthony Gosselin, Bruno Carrez, Florian Golemo, Felix Heide, Liam Paull, and Christopher Pal.
+\newblock Ct{RL}-sim: Reactive and controllable driving agents with offline reinforcement learning.
+\newblock In \emph{CoRL}, 2024.
+
+\bibitem[Scanlon et~al.(2021)Scanlon, Kusano, Daniel, Alderson, Ogle, and Victor]{scanlon2021waymo}
+John~M Scanlon, Kristofer~D Kusano, Tom Daniel, Christopher Alderson, Alexander Ogle, and Trent Victor.
+\newblock Waymo simulated driving behavior in reconstructed fatal crashes within an autonomous vehicle operating domain.
+\newblock \emph{Accident Analysis \& Prevention}, 2021.
+
+\bibitem[Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford, and Klimov]{schulman2017proximal}
+John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, and Oleg Klimov.
+\newblock Proximal policy optimization algorithms.
+\newblock \emph{arXiv}, 2017.
+
+\bibitem[Sun et~al.(2024)Sun, Gu, Sun, Sun, Yuan, Han, Li, and Ang]{sun2024drivescenegen}
+Shuo Sun, Zekai Gu, Tianchen Sun, Jiawei Sun, Chengran Yuan, Yuhang Han, Dongen Li, and Marcelo~H. Ang.
+\newblock Drivescenegen: Generating diverse and realistic driving scenarios from scratch.
+\newblock \emph{{IEEE RA-L}}, 2024.
+
+\bibitem[Suo et~al.(2021)Suo, Regalado, Casas, and Urtasun]{suo2021trafficsim}
+Simon Suo, Sebastian Regalado, Sergio Casas, and Raquel Urtasun.
+\newblock Trafficsim: Learning to simulate realistic multi-agent behaviors.
+\newblock In \emph{CVPR}, 2021.
+
+\bibitem[Suo et~al.(2023)Suo, Wong, Xu, Tu, Cui, Casas, and Urtasun]{suo2023mixsim}
+Simon Suo, Kelvin Wong, Justin Xu, James Tu, Alexander Cui, Sergio Casas, and Raquel Urtasun.
+\newblock Mixsim: A hierarchical framework for mixed reality traffic simulation.
+\newblock In \emph{CVPR}, 2023.
+
+\bibitem[Tan et~al.(2021)Tan, Wong, Wang, Manivasagam, Ren, and Urtasun]{tan2021scenegen}
+Shuhan Tan, Kelvin Wong, Shenlong Wang, Sivabalan Manivasagam, Mengye Ren, and Raquel Urtasun.
+\newblock Scenegen: Learning to generate realistic traffic scenes.
+\newblock In \emph{CVPR}, 2021.
+
+\bibitem[Tan et~al.(2023)Tan, Ivanovic, Weng, Pavone, and Kraehenbuehl]{tan2023language}
+Shuhan Tan, Boris Ivanovic, Xinshuo Weng, Marco Pavone, and Philipp Kraehenbuehl.
+\newblock Language conditioned traffic generation.
+\newblock In \emph{CoRL}, 2023.
+
+\bibitem[Tonderski et~al.(2024)Tonderski, Lindstr{\"{o}}m, Hess, Ljungbergh, Svensson, and Petersson]{tonderski2024neurad}
+Adam Tonderski, Carl Lindstr{\"{o}}m, Georg Hess, William Ljungbergh, Lennart Svensson, and Christoffer Petersson.
+\newblock Neurad: Neural rendering for autonomous driving.
+\newblock In \emph{CVPR}, 2024.
+
+\bibitem[Treiber et~al.(2000)Treiber, Hennecke, and Helbing]{treiber2000idm}
+Martin Treiber, Ansgar Hennecke, and Dirk Helbing.
+\newblock Congested traffic states in empirical observations and microscopic simulations.
+\newblock \emph{Physical review E}, 62\penalty0 (2):\penalty0 1805, 2000.
+
+\bibitem[Valevski et~al.(2025)Valevski, Leviathan, Arar, and Fruchter]{valevski2024gamengen}
+Dani Valevski, Yaniv Leviathan, Moab Arar, and Shlomi Fruchter.
+\newblock Diffusion models are real-time game engines.
+\newblock In \emph{ICLR}, 2025.
+
+\bibitem[Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, and Polosukhin]{vaswani2017attention}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan~N. Gomez, Lukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In \emph{NeurIPS}, 2017.
+
+\bibitem[Vinitsky et~al.(2022)Vinitsky, Lichtl{\'{e}}, Yang, Amos, and Foerster]{vinitsky2022nocturne}
+Eugene Vinitsky, Nathan Lichtl{\'{e}}, Xiaomeng Yang, Brandon Amos, and Jakob Foerster.
+\newblock Nocturne: a scalable driving benchmark for bringing multi-agent learning one step closer to the real world.
+\newblock In \emph{NeurIPS}, 2022.
+
+\bibitem[Wang et~al.(2023)Wang, Zhao, and Yi]{wang2023mvte}
+Yu Wang, Tiebiao Zhao, and Fan Yi.
+\newblock Multiverse transformer: 1st place solution for waymo open sim agents challenge 2023.
+\newblock \emph{arXiv}, 2023.
+
+\bibitem[Wu et~al.(2024{\natexlab{a}})Wu, Yin, Feng, He, Li, Hao, and Long]{wu2024ivideogpt}
+Jialong Wu, Shaofeng Yin, Ningya Feng, Xu He, Dong Li, Jianye Hao, and Mingsheng Long.
+\newblock ivideogpt: Interactive videogpts are scalable world models.
+\newblock In \emph{NeurIPS}, 2024{\natexlab{a}}.
+
+\bibitem[Wu et~al.(2024{\natexlab{b}})Wu, Feng, Gao, and Kan]{wu2024smart}
+Wei Wu, Xiaoxin Feng, Ziyan Gao, and Yuheng Kan.
+\newblock {SMART:} scalable multi-agent real-time motion generation via next-token prediction.
+\newblock In \emph{NeurIPS}, 2024{\natexlab{b}}.
+
+\bibitem[Xie et~al.(2023)Xie, Zhang, Li, Zhang, and Zhang]{xie2023snerf}
+Ziyang Xie, Junge Zhang, Wenye Li, Feihu Zhang, and Li Zhang.
+\newblock S-nerf: Neural radiance fields for street views.
+\newblock In \emph{ICLR}, 2023.
+
+\bibitem[Xu et~al.(2023{\natexlab{a}})Xu, Chen, Ivanovic, and Pavone]{xu2023bits}
+Danfei Xu, Yuxiao Chen, Boris Ivanovic, and Marco Pavone.
+\newblock {BITS:} bi-level imitation for traffic simulation.
+\newblock In \emph{ICRA}, 2023{\natexlab{a}}.
+
+\bibitem[Xu et~al.(2023{\natexlab{b}})Xu, Powers, Dror, Ermon, and Leskovec]{xu2023geoldm}
+Minkai Xu, Alexander~S. Powers, Ron~O. Dror, Stefano Ermon, and Jure Leskovec.
+\newblock Geometric latent diffusion models for 3d molecule generation.
+\newblock In \emph{ICML}, 2023{\natexlab{b}}.
+
+\bibitem[Yan et~al.(2024)Yan, Lin, Zhou, Wang, Sun, Zhan, Lang, Zhou, and Peng]{yan2024street}
+Yunzhi Yan, Haotong Lin, Chenxu Zhou, Weijie Wang, Haiyang Sun, Kun Zhan, Xianpeng Lang, Xiaowei Zhou, and Sida Peng.
+\newblock Street gaussians for modeling dynamic urban scenes.
+\newblock In \emph{ECCV}, 2024.
+
+\bibitem[Yang et~al.(2024{\natexlab{a}})Yang, Ivanovic, Litany, Weng, Kim, Li, Che, Xu, Fidler, Pavone, and Wang]{yang2023emernerf}
+Jiawei Yang, Boris Ivanovic, Or Litany, Xinshuo Weng, Seung~Wook Kim, Boyi Li, Tong Che, Danfei Xu, Sanja Fidler, Marco Pavone, and Yue Wang.
+\newblock Emernerf: Emergent spatial-temporal scene decomposition via self-supervision.
+\newblock \emph{ICLR}, 2024{\natexlab{a}}.
+
+\bibitem[Yang et~al.(2024{\natexlab{b}})Yang, Du, Ghasemipour, Tompson, Kaelbling, Schuurmans, and Abbeel]{yang2024unisim}
+Sherry Yang, Yilun Du, Seyed Kamyar~Seyed Ghasemipour, Jonathan Tompson, Leslie~Pack Kaelbling, Dale Schuurmans, and Pieter Abbeel.
+\newblock Learning interactive real-world simulators.
+\newblock In \emph{ICLR}, 2024{\natexlab{b}}.
+
+\bibitem[Yang et~al.(2024{\natexlab{c}})Yang, Wen, Ma, Mei, Li, Wei, Lei, Fu, Cai, Dou, Shi, He, Liu, and Qiao]{yang2024drivearena}
+Xuemeng Yang, Licheng Wen, Yukai Ma, Jianbiao Mei, Xin Li, Tiantian Wei, Wenjie Lei, Daocheng Fu, Pinlong Cai, Min Dou, Botian Shi, Liang He, Yong Liu, and Yu Qiao.
+\newblock Drivearena: {A} closed-loop generative simulation platform for autonomous driving.
+\newblock \emph{arXiv}, 2024{\natexlab{c}}.
+
+\bibitem[Yang et~al.(2023)Yang, Chen, Wang, Manivasagam, Ma, Yang, and Urtasun]{yang2023unisim}
+Ze Yang, Yun Chen, Jingkang Wang, Sivabalan Manivasagam, Wei{-}Chiu Ma, Anqi~Joyce Yang, and Raquel Urtasun.
+\newblock Unisim: {A} neural closed-loop sensor simulator.
+\newblock In \emph{CVPR}, 2023.
+
+\bibitem[Yu et~al.(2024)Yu, Xu, and Liu]{yu2024adaptive}
+Youwei Yu, Junhong Xu, and Lantao Liu.
+\newblock Adaptive diffusion terrain generator for autonomous uneven terrain navigation.
+\newblock In \emph{CoRL}, 2024.
+
+\bibitem[Zhang et~al.(2023)Zhang, Liniger, Dai, Yu, and Gool]{zhang2023trafficbots}
+Zhejun Zhang, Alexander Liniger, Dengxin Dai, Fisher Yu, and Luc~Van Gool.
+\newblock Trafficbots: Towards world models for autonomous driving simulation and motion prediction.
+\newblock In \emph{ICRA}, 2023.
+
+\bibitem[Zhong et~al.(2023{\natexlab{a}})Zhong, Rempe, Chen, Ivanovic, Cao, Xu, Pavone, and Ray]{zhong2023ctgpluspluslanguage}
+Ziyuan Zhong, Davis Rempe, Yuxiao Chen, Boris Ivanovic, Yulong Cao, Danfei Xu, Marco Pavone, and Baishakhi Ray.
+\newblock Language-guided traffic simulation via scene-level diffusion.
+\newblock In \emph{CoRL}, 2023{\natexlab{a}}.
+
+\bibitem[Zhong et~al.(2023{\natexlab{b}})Zhong, Rempe, Xu, Chen, Veer, Che, Ray, and Pavone]{zhong2023ctg}
+Ziyuan Zhong, Davis Rempe, Danfei Xu, Yuxiao Chen, Sushant Veer, Tong Che, Baishakhi Ray, and Marco Pavone.
+\newblock Guided conditional diffusion for controllable traffic simulation.
+\newblock In \emph{ICRA}, 2023{\natexlab{b}}.
+
+\bibitem[Zhou et~al.(2024{\natexlab{a}})Zhou, Lin, Wang, Lu, Bai, Liu, Wang, Geiger, and Liao]{zhou2024hugsim}
+Hongyu Zhou, Longzhong Lin, Jiabao Wang, Yichong Lu, Dongfeng Bai, Bingbing Liu, Yue Wang, Andreas Geiger, and Yiyi Liao.
+\newblock {HUGSIM:} {A} real-time, photo-realistic and closed-loop simulator for autonomous driving.
+\newblock \emph{arXiv}, 2024{\natexlab{a}}.
+
+\bibitem[Zhou et~al.(2024{\natexlab{b}})Zhou, Shao, Xu, Bai, Qiu, Liu, Wang, Geiger, and Liao]{zhou2024hugs}
+Hongyu Zhou, Jiahao Shao, Lu Xu, Dongfeng Bai, Weichao Qiu, Bingbing Liu, Yue Wang, Andreas Geiger, and Yiyi Liao.
+\newblock {HUGS:} holistic urban 3d scene understanding via gaussian splatting.
+\newblock In \emph{CVPR}, 2024{\natexlab{b}}.
+
+\bibitem[Zhou et~al.(2020)Zhou, Luo, Villella, Yang, Rusu, Miao, Zhang, Alban, Fadakar, Chen, Huang, Wen, Hassanzadeh, Graves, Chen, Zhu, Nguyen, Elsayed, Shao, Ahilan, Zhang, Wu, Fu, Rezaee, Yadmellat, Rohani, Nieves, Ni, Banijamali, Rivers, Tian, Palenicek, bou Ammar, Zhang, Liu, Hao, and Wang]{zhou2020smarts}
+Ming Zhou, Jun Luo, Julian Villella, Yaodong Yang, David Rusu, Jiayu Miao, Weinan Zhang, Montgomery Alban, Iman Fadakar, Zheng Chen, Aurora~Chongxi Huang, Ying Wen, Kimia Hassanzadeh, Daniel Graves, Dong Chen, Zhengbang Zhu, Nhat Nguyen, Mohamed Elsayed, Kun Shao, Sanjeevan Ahilan, Baokuan Zhang, Jiannan Wu, Zhengang Fu, Kasra Rezaee, Peyman Yadmellat, Mohsen Rohani, Nicolas~Perez Nieves, Yihan Ni, Seyedershad Banijamali, Alexander~Cowen Rivers, Zheng Tian, Daniel Palenicek, Haitham bou Ammar, Hongbo Zhang, Wulong Liu, Jianye Hao, and Jun Wang.
+\newblock Smarts: Scalable multi-agent reinforcement learning training school for autonomous driving, 2020.
+
+\bibitem[Zhou et~al.(2024{\natexlab{c}})Zhou, Lin, Shan, Wang, Sun, and Yang]{zhou2024drivinggaussian}
+Xiaoyu Zhou, Zhiwei Lin, Xiaojun Shan, Yongtao Wang, Deqing Sun, and Ming{-}Hsuan Yang.
+\newblock Drivinggaussian: Composite gaussian splatting for surrounding dynamic autonomous driving scenes.
+\newblock In \emph{CVPR}, 2024{\natexlab{c}}.
+
+\bibitem[Zhou et~al.(2022)Zhou, Ye, Wang, Wu, and Lu]{zhou2022hivt}
+Zikang Zhou, Luyao Ye, Jianping Wang, Kui Wu, and Kejie Lu.
+\newblock Hivt: Hierarchical vector transformer for multi-agent motion prediction.
+\newblock In \emph{CVPR}, 2022.
+
+\bibitem[Zhou et~al.(2023)Zhou, Wang, Li, and Huang]{zhou2023qcnet}
+Zikang Zhou, Jianping Wang, Yung{-}Hui Li, and Yu{-}Kai Huang.
+\newblock Query-centric trajectory prediction.
+\newblock In \emph{CVPR}, 2023.
+
+\bibitem[Zhou et~al.(2024{\natexlab{d}})Zhou, Hu, Chen, Wang, Guan, Wu, Li, Huang, and Xue]{zhou2024behaviorgpt}
+Zikang Zhou, Haibo Hu, Xinhong Chen, Jianping Wang, Nan Guan, Kui Wu, Yung{-}Hui Li, Yu{-}Kai Huang, and Chun~Jason Xue.
+\newblock Behaviorgpt: Smart agent simulation for autonomous driving with next-patch prediction.
+\newblock In \emph{NeurIPS}, 2024{\natexlab{d}}.
+
+\end{thebibliography}
