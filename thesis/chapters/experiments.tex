@@ -2,90 +2,52 @@
 
 \chapter{实验设计}
 
-本章介绍本文实验部分的整体设计。由于本文工作建立在已有 Scenario Dreamer 项目之上，实验设计需要同时说明数据来源、模型训练阶段、对比对象、检查流程和评价指标。当前论文初稿中，最终定量结果和部分可视化图片尚未完全提供，因此本章先给出完整的实验方案和可填充的表格结构。
+本章介绍本文实验部分的整体设计。由于本文工作建立在已有向量化潜空间生成项目之上，实验设计需要同时说明数据来源、模型训练阶段、对比对象、检查流程和评价指标，并保证训练、缓存、推理和可视化所使用的边缘掩码语义保持一致。
 
 \section{实验数据}
 
-本文主要使用 Waymo Open Motion Dataset 作为路网图生成实验的数据来源。Waymo 数据集包含大规模真实驾驶场景，提供车辆、行人、骑行者轨迹以及道路地图等信息，常用于运动预测、仿真和场景生成任务\cite{ettinger2021womd}。Scenario Dreamer 原始代码已经提供 Waymo 数据抽取、预处理、AE 训练、LDM 训练和评估流程。本文在该流程上加入 edge-mask 数据构建逻辑。
+本文主要使用 Waymo Open Motion Dataset 作为路网图生成实验的数据来源。Waymo 数据集包含大规模真实驾驶场景，提供车辆、行人、骑行者轨迹以及道路地图等信息，常用于运动预测、仿真和场景生成任务\cite{ettinger2021womd}。已有项目已经提供 Waymo 数据抽取、预处理、AE 训练、LDM 训练和评估流程\cite{rowe2025scenariodreamer}。本文在该流程上加入边缘掩码数据构建逻辑。
 
-为了与原始方法保持一致，本文使用以自车为中心的 $64\mathrm{m}\times64\mathrm{m}$ FOV。场景中的道路结构被处理为若干中心线，每条中心线经重采样后具有固定数量的点；交通参与者被处理为二维位置、速度、朝向、长宽和类别等向量。本文的主要改动发生在 Waymo AE 和 LDM 主路径上。当前实现尚未同步到 NuPlan 数据预处理流程，因此本文实验以 Waymo 为主，NuPlan 扩展留作后续工作。
+为了与原始方法保持一致，本文使用以自车为中心的 $64\mathrm{m}\times64\mathrm{m}$ FOV。场景中的道路结构被处理为若干中心线，每条中心线经重采样后具有固定数量的点；交通参与者被处理为二维位置、速度、朝向、长宽和类别等向量。本文的主要改动发生在 Waymo AE 和 LDM 主路径上，因此实验部分以 Waymo 数据为验证对象。
 
-在 edge-mask 模式下，训练数据需满足以下要求：第一，样本必须显式包含 \texttt{sample\_kind}，以区分 initial 和 edge-mask；第二，edge-mask 样本的 \maskraw 必须位于 $1$ 到 $15$，不能混入旧 partition 样本；第三，agent 和 lane 的 \conditionmask 必须与 token 数量一致；第四，训练集和验证集应覆盖 15 种原始掩码和 5 类等价掩码。本文使用数据检查脚本验证这些条件。
+在边缘掩码模式下，训练数据需满足以下要求：第一，样本必须能够区分完整场景和边缘掩码两类输入；第二，边缘掩码样本的原始掩码编号必须位于 $1$ 到 $15$，不能混入旧固定分区样本；第三，交通参与者和道路中心线的条件标记必须与元素数量一致；第四，训练集和验证集应覆盖 15 种原始掩码和 5 类等价掩码。本文通过数据审计验证这些条件。
 
 \section{模型与训练阶段}
 
-本文实验采用两阶段微调流程。第一阶段微调 AE，第二阶段微调 LDM。采用这一顺序的原因是：LDM 训练依赖 AE 缓存出的 latent；若 AE 不能正确保存 edge-mask 元信息或不能稳定编码掩码样本，后续 LDM 训练将无法保持条件语义一致。
+本文实验采用两阶段微调流程。第一阶段微调 AE，第二阶段微调 LDM。采用这一顺序的原因是：LDM 训练依赖 AE 缓存出的潜空间表示；若 AE 不能正确保存边缘掩码信息或不能稳定编码掩码样本，LDM 训练将无法保持条件语义一致。
 
 \subsection{自动编码器微调}
 
-AE 微调使用 edge-mask 预处理数据。训练样本包含 initial 和 edge-mask 两类。initial 样本用于保持完整场景重建能力，edge-mask 样本用于学习条件区域和目标区域之间的潜空间关系，以及从条件车道上下文预测目标区域 lane 数量。训练时的主要检查指标包括总损失、agent 重建损失、lane 重建损失、lane 连接损失、KL 损失、条件 lane 数量预测损失和条件 lane 数量预测准确率。
+AE 微调使用边缘掩码预处理数据。训练样本包含完整场景和边缘掩码两类。完整场景样本用于保持完整场景重建能力，边缘掩码样本用于学习条件区域和目标区域之间的潜空间关系，以及从条件车道上下文预测目标区域道路中心线数量。训练时的主要检查指标包括总损失、交通参与者重建损失、道路中心线重建损失、道路连接损失、KL 损失、条件道路数量预测损失和条件道路数量预测准确率。
 
-本地 smoke test 用于确认数据路径、字段读取、模型前向传播和反向传播能够跑通。随后在集群上进行较完整训练。根据已有项目说明，训练流程大致包括：构建 edge-mask AE 预处理数据，运行数据审计脚本，启动 AE 微调，训练结束后检查 checkpoint 和重建可视化。论文最终版需要补充具体训练步数、GPU 型号、训练时长和最终 checkpoint 路径。
+AE 微调流程包括构建边缘掩码预处理数据、运行数据审计、启动 AE 微调、检查模型权重可加载性和重建可视化，并将最终模型权重用于潜空间缓存与 LDM 微调。
 
 \subsection{潜空间扩散模型微调}
 
-LDM 微调在 AE 微调完成后进行。首先使用微调 AE 缓存 latent，并确保缓存文件中包含 \texttt{sample\_kind}、\maskraw、\maskclass、agent/lane \conditionmask 和生成数量等字段。然后使用这些 latent 训练 LDM。在 edge-mask 模式下，LDM 训练和推理都优先使用显式 \conditionmask；若没有该字段才回退到旧 partition mask。本文实验要求 edge-mask 模式下不能使用缺少 \texttt{sample\_kind} 的 legacy latent。
+LDM 微调在 AE 微调完成后进行。首先使用微调 AE 缓存潜空间表示，并确保缓存样本能够区分样本类型、掩码编号、掩码类别、交通参与者和道路中心线的条件归属以及生成数量。然后使用这些潜空间样本训练 LDM。在边缘掩码模式下，LDM 训练和推理都优先使用显式条件标记；只有在旧任务兼容场景中才回退到固定分区掩码。本文实验要求边缘掩码模式下不使用缺少样本类型信息的旧缓存数据。
 
-LDM 微调的关键超参数包括扩散步数、batch size、学习率、训练 epoch 或 step、classifier-free guidance 比例、掩码 label dropout、latent statistics 来源等。尤其需要注意的是，baseline LDM、微调 AE 和微调 LDM 的 latent statistics 不能随意混用。可视化脚本中应显式传入 baseline checkpoint、baseline AE checkpoint、finetuned AE checkpoint、cfg checkpoint、epoch checkpoints 和输出目录，避免默认参数指向旧实验。
+LDM 微调的关键超参数包括扩散步数、批量大小、学习率、训练轮次或步数、无分类器引导比例、掩码条件丢弃比例和潜空间统计量来源等。关键约束是原始 LDM、微调 AE 和微调 LDM 的潜空间统计量不能随意混用。推理与可视化阶段固定不同对比模型的权重、配置和输出目录，以保证不同模型对比使用一致的输入和配置。
 
 \section{对比设置}
 
-本文实验的对比对象分为三类。第一类是原始 Scenario Dreamer baseline，即使用原始 AE 和原始 LDM 进行生成。它代表未适配 edge-mask 条件的基础模型。第二类是 baseline LDM 加微调 AE，用于区分 AE 条件表征变化和 LDM 条件生成能力变化。第三类是 edge-mask 微调 LDM 加微调 AE，用于评估完整方法在不同训练阶段的生成效果。
-
-若最终训练结果包含多个 epoch checkpoint，本文建议选取若干代表性 epoch 进行对比，例如 epoch 3、epoch 7、epoch 11 和 epoch 15。这样可以观察 LDM 微调随训练推进的变化趋势。对每个验证集输入，建议同时展示 initial 样本和若干 edge-mask 样本，尤其是包含 bottom 条带的掩码组合，因为这些组合与原始场景扩展方向较接近，也便于和固定 partition baseline 对照。
-
-\begin{table}[htbp]
-  \centering
-  \caption{实验对比模型设置}
-  \label{tab:model-comparison}
-  \begin{tabular}{llll}
-    \toprule
-    模型名称 & LDM checkpoint & AE checkpoint & 用途 \\
-    \midrule
-    baseline\_origAE & 原始 LDM & 原始 AE & 原始模型参考 \\
-    baseline\_ftAE & 原始 LDM & edge-mask 微调 AE & 分析 AE 影响 \\
-    epoch3 & 微调 LDM epoch 3 & edge-mask 微调 AE & 早期微调结果 \\
-    epoch7 & 微调 LDM epoch 7 & edge-mask 微调 AE & 中期微调结果 \\
-    epoch11 & 微调 LDM epoch 11 & edge-mask 微调 AE & 中后期微调结果 \\
-    epoch15 & 微调 LDM epoch 15 & edge-mask 微调 AE & 后期微调结果 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+本文实验设置三个对比对象。第一类使用原始 AE 与原始 LDM，作为未适配边缘掩码的参考；第二类使用原始 LDM 与边缘掩码微调 AE，用于区分 AE 表征变化带来的影响；第三类使用边缘掩码微调 LDM 与边缘掩码微调 AE，用于评估完整方法的条件生成能力。第五章的定量指标和可视化结果均围绕这三类模型展开。
 
 \section{评价指标}
 
-路网图生成评价应同时覆盖数据合法性、几何质量、拓扑质量和条件一致性。Scenario Dreamer 原始论文使用了 Frechet Distance、Urban Planning metrics、route length、endpoint distance、agent JSD 和 collision rate 等指标。本文的核心关注点是 edge-mask 条件生成，因此在沿用部分原始指标的同时，还需要加入与掩码相关的检查项。
+路网图生成评价应同时覆盖数据合法性、几何质量、拓扑质量和条件一致性。已有工作使用了 Frechet Distance、Urban Planning metrics、route length、endpoint distance、agent JSD 和 collision rate 等指标\cite{rowe2025scenariodreamer}。本文的核心关注点是边缘掩码条件生成，因此在沿用部分原始指标的同时，还需要加入与掩码相关的检查项。
 
-数据合法性指标包括 \texttt{sample\_kind} 分布、\maskraw 覆盖、\maskclass 覆盖、条件 token 数量、目标 token 数量、生成数量与 mask 反集的一致性。该类指标主要用于确认实验输入可靠，而不是直接衡量模型质量。
+数据合法性指标包括样本类型分布、原始掩码覆盖、掩码类别覆盖、条件元素数量、目标元素数量，以及生成数量与非条件区域的一致性。该类指标主要用于确认实验输入可靠，而不是直接衡量模型质量。
 
-几何质量指标关注生成 lane 的连续性、形状合理性和与真实参考的接近程度。若使用 token 顺序下的 index-wise L1 指标，需要明确它不是集合匹配指标，适合在相同 token 排序策略下横向比较不同模型。若后续需要更严格的集合相似度评价，可以加入 Hungarian matching 后的几何误差。
+几何质量指标关注生成道路中心线的连续性、形状合理性和与真实参考的接近程度。本文使用按统一元素顺序计算的 L1 指标，它不是集合匹配指标，适合在相同排序策略下横向比较不同模型。更严格的集合相似度评价可使用匈牙利匹配后的几何误差。
 
-拓扑质量指标关注道路连接关系。可以沿用 Urban Planning metrics 中的 connectivity、density、reach 和 convenience 等指标，也可以单独统计生成图中的断裂、孤立 lane、异常 successor 连接和 endpoint distance。对于 edge-mask 任务，边界附近的拓扑连续性尤其重要，因为条件区域和生成区域需要在边界处自然连接。
+拓扑质量指标关注道路连接关系。可以沿用 Urban Planning metrics 中的 connectivity、density、reach 和 convenience 等指标，也可以单独统计生成图中的断裂、孤立道路中心线、异常后继连接和端点距离。对于边缘掩码任务，边界附近的拓扑连续性尤其重要，因为条件区域和生成区域需要在边界处自然连接。
 
-条件一致性指标关注 mask 区域是否被固定、非 mask 区域是否被生成，以及生成内容是否破坏已有上下文。可视化中应使用不同颜色或透明度区分条件 lane、目标 lane 和生成 lane，并检查条件 token 在去噪过程中是否被真实 latent 覆写。
+条件一致性指标关注掩码区域是否被固定、非掩码区域是否被生成，以及生成内容是否破坏已有上下文。可视化中应使用不同颜色或透明度区分条件道路、目标道路和生成道路，并检查条件元素在去噪过程中是否始终保持真实参考。
 
 \section{实验流程}
 
-本文实验流程按以下顺序组织。首先，准备 edge-mask 预处理数据，并运行完整性检查，确保没有混入旧 partition。其次，进行 AE 本地 smoke test，确认模型能在少量 batch 上完成训练；随后在集群上进行 AE 微调，并生成 AE 重建可视化。再次，使用微调 AE 缓存 latent，检查 latent 中的掩码字段和覆盖情况。然后进行 LDM 本地 smoke test 和集群训练。最后，使用验证集样本生成对比图和指标表。
-
-\begin{table}[htbp]
-  \centering
-  \caption{实验产物检查清单}
-  \label{tab:artifact-checklist}
-  \begin{tabular}{p{0.32\textwidth}p{0.55\textwidth}}
-    \toprule
-    产物 & 检查内容 \\
-    \midrule
-    edge-mask AE 预处理数据 & 字段完整、mask 覆盖、无 legacy partition。 \\
-    AE checkpoint & 能正常加载，重建图可视化无明显格式错误。 \\
-    latent cache & 保存 \maskraw、\maskclass、\conditionmask 和生成数量。 \\
-    LDM checkpoint & 能与微调 AE 和对应 latent stats 一起加载。 \\
-    可视化输出 & 包含 summary 图、逐样本图、metadata 和 input audit。 \\
-    指标表 & 包含不同模型和不同 mask 下的对比结果。 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+本文实验流程按以下顺序组织。首先，准备边缘掩码预处理数据，并运行完整性检查，确保没有混入旧固定分区样本。其次，进行 AE 微调，并生成 AE 重建可视化。再次，使用微调 AE 缓存潜空间表示，检查其中的掩码信息和覆盖情况。然后进行 LDM 微调。最后，使用验证集样本生成对比图和指标表。每个阶段输出的数据审计结果、模型权重、潜空间缓存、可视化文件和指标文件共同构成结果分析的检查依据。
 
 \section{本章小结}
 
-本章给出了本文实验设计，包括数据来源、训练阶段、对比设置、评价指标和实验产物检查。本文强调在条件生成任务中，输入数据和推理流程的正确性与模型指标同样重要。下一章将按照本章设计组织结果分析，并为后续补充最终实验数据预留结构。
+本章给出了本文实验设计，包括数据来源、训练阶段、对比设置、评价指标和实验流程。本文强调在条件生成任务中，输入数据和推理流程的正确性与模型指标同样重要。下一章将按照本章设计组织结果分析，并报告本文实验得到的定量指标与可视化结果。

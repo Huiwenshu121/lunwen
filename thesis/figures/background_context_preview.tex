@@ -1,0 +1,61 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{ctex}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+\definecolor{datablue}{RGB}{49, 99, 150}
+\definecolor{simorange}{RGB}{190, 112, 45}
+\definecolor{genpurple}{RGB}{113, 88, 166}
+\definecolor{evalgreen}{RGB}{70, 133, 94}
+\definecolor{softgray}{RGB}{246, 247, 249}
+\definecolor{textgray}{RGB}{48, 55, 64}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  >=Latex,
+  node distance=0.7cm and 0.9cm,
+  title/.style={font=\bfseries\small, text=textgray},
+  block/.style={draw, rounded corners=2pt, minimum height=1.08cm, align=center, fill=white, text=textgray, line width=0.55pt},
+  source/.style={block, text width=2.65cm, draw=datablue!65},
+  gen/.style={block, text width=3.05cm, draw=genpurple!75, fill=genpurple!6},
+  outputblock/.style={block, text width=2.85cm, draw=evalgreen!75, fill=evalgreen!6},
+  note/.style={font=\scriptsize, text=textgray, align=center},
+  arrow/.style={->, line width=0.65pt, draw=textgray!70}
+]
+  \node[title] (lefttitle) at (0,2.95) {场景来源与瓶颈};
+  \node[source, below=0.3cm of lefttitle] (real) {真实道路采集\\{\scriptsize 成本高，长尾稀缺}};
+  \node[source, below=0.45cm of real] (manual) {手工仿真建模\\{\scriptsize 可控但扩展慢}};
+  \node[source, below=0.45cm of manual] (log) {日志回放与重建\\{\scriptsize 覆盖受已有数据限制}};
+
+  \node[title] (middletitle) at (4.5,2.95) {生成式场景建模};
+  \node[gen, below=0.3cm of middletitle] (vector) {结构化场景表示\\道路中心线 + 参与者};
+  \node[gen, below=0.45cm of vector] (learn) {生成模型学习分布\\扩散模型 / 潜空间表示};
+  \node[gen, below=0.45cm of learn] (control) {条件场景补全\\固定上下文并生成其余区域};
+
+  \node[title] (righttitle) at (9.1,2.95) {论文关注对象};
+  \node[outputblock, below=0.3cm of righttitle] (road) {生成路网图\\几何连续 + 拓扑合理};
+  \node[outputblock, below=0.45cm of road] (scene) {构造仿真场景\\道路 + 交通参与者};
+  \node[outputblock, below=0.45cm of scene] (eval) {训练与评测\\规划器 / 行为模型};
+
+  \draw[arrow] ($(real.east)!0.5!(log.east)$) -- ($(vector.west)!0.5!(control.west)$);
+  \draw[arrow] (vector.south) -- (learn.north);
+  \draw[arrow] (learn.south) -- (control.north);
+  \draw[arrow] (vector.east) -- (road.west);
+  \draw[arrow] (learn.east) -- (scene.west);
+  \draw[arrow] (control.east) -- (eval.west);
+  \draw[arrow] (road.south) -- (scene.north);
+  \draw[arrow] (scene.south) -- (eval.north);
+
+  \begin{scope}[on background layer]
+    \node[draw=datablue!25, fill=datablue!3, rounded corners=4pt,
+      fit=(lefttitle)(real)(manual)(log),
+      inner sep=0.23cm] {};
+    \node[draw=genpurple!25, fill=genpurple!3, rounded corners=4pt,
+      fit=(middletitle)(vector)(learn)(control), inner sep=0.23cm] {};
+    \node[draw=evalgreen!25, fill=evalgreen!3, rounded corners=4pt,
+      fit=(righttitle)(road)(scene)(eval), inner sep=0.23cm] {};
+  \end{scope}
+
+  \node[note, below=0.18cm of eval] {服务自动驾驶闭环验证};
+\end{tikzpicture}
+\end{document}

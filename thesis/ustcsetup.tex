@@ -9,7 +9,7 @@
   speciality*        = {Computational Mathematics},
   supervisor         = {方清},
   supervisor*        = {Qing Fang},
-  date               = {2026-05-03},
+  date               = {2026-05-04},
   % professional-type  = {专业学位类型},
   % professional-type* = {Professional degree type},
   department         = {数学科学学院},
@@ -46,12 +46,6 @@
 % 流程图与原理示意图
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes.geometric}
-
-% 算法环境当前未使用；需要算法伪代码时可安装 algorithm2e 后再开启。
-% \usepackage[ruled,linesnumbered]{algorithm2e}
-
-% SI 量和单位当前未使用；需要统一单位排版时可安装 siunitx 后再开启。
-% \usepackage{siunitx}
 
 % 参考文献使用 BibTeX + natbib 宏包
 % 顺序编码制
@@ -100,14 +94,6 @@
 % hyperref 宏包在最后调用
 \usepackage{hyperref}
 
-\newcommand{\todo}[1]{\textbf{[TODO：#1]}}
-\newcommand{\maskraw}{\texttt{mask\_raw\_id}}
-\newcommand{\maskclass}{\texttt{mask\_class\_id}}
-\newcommand{\conditionmask}{\texttt{condition\_mask}}
-\newcommand{\placeholderfig}[2]{
-  \begin{figure}[htbp]
-    \centering
-    \fbox{\parbox[c][0.22\textheight][c]{0.86\textwidth}{\centering #1}}
-    \caption{#2}
-  \end{figure}
-}
+\newcommand{\maskraw}{原始掩码编号}
+\newcommand{\maskclass}{掩码类别}
+\newcommand{\conditionmask}{条件标记}

@@ -1,0 +1,108 @@
+\documentclass[tikz,border=4pt]{standalone}
+\usepackage{ctex}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+
+\definecolor{roadgray}{RGB}{84, 91, 102}
+\definecolor{sourceblue}{RGB}{55, 105, 160}
+\definecolor{genpurple}{RGB}{116, 89, 170}
+\definecolor{evalgreen}{RGB}{65, 135, 95}
+\definecolor{warnorange}{RGB}{210, 139, 68}
+\definecolor{textgray}{RGB}{45, 52, 60}
+\definecolor{papergray}{RGB}{247, 248, 250}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  >=Latex,
+  text=textgray,
+  title/.style={font=\bfseries\small, align=center},
+  smalllabel/.style={font=\scriptsize, align=center, text=textgray},
+  box/.style={draw, rounded corners=2pt, line width=0.55pt, align=center, fill=white},
+  source/.style={box, draw=sourceblue!70, text width=2.35cm, minimum height=0.78cm},
+  target/.style={box, draw=evalgreen!70, fill=evalgreen!5, text width=2.55cm, minimum height=0.82cm},
+  genbox/.style={box, draw=genpurple!75, fill=genpurple!5, text width=3.65cm, minimum height=0.72cm},
+  arrow/.style={->, line width=0.65pt, draw=textgray!72},
+  road/.style={draw=roadgray, line width=5.0pt, line cap=round},
+  divider/.style={draw=white, line width=0.65pt, dash pattern=on 2pt off 2pt, line cap=round}
+]
+
+% Left column
+\node[title] (stitle) at (0,2.55) {场景来源};
+\node[source, below=0.24cm of stitle] (real) {真实道路采集};
+\node[source, below=0.24cm of real] (manual) {手工仿真建模};
+\node[source, below=0.24cm of manual] (log) {日志回放与重建};
+\node[smalllabel, below=0.12cm of log, text width=2.35cm] (limit) {成本、覆盖度\\与扩展性限制};
+
+% Center title and BEV panel
+\node[title] (ctitle) at (4.35,2.55) {生成式场景建模};
+\node[draw=genpurple!50, fill=papergray, rounded corners=2pt,
+  minimum width=3.8cm, minimum height=3.25cm, below=0.26cm of ctitle] (bevbox) {};
+
+\begin{scope}[shift={(2.45,-1.03)}]
+  \clip (0,0) rectangle (3.8,3.2);
+  \fill[papergray] (0,0) rectangle (3.8,3.2);
+
+  \fill[sourceblue!8] (0,0) rectangle (3.8,1.05);
+  \fill[warnorange!11] (0,1.05) rectangle (3.8,3.2);
+  \draw[sourceblue!50, line width=0.55pt] (0,1.05) -- (3.8,1.05);
+  \draw[warnorange!70, dashed, line width=0.6pt] (0.18,1.25) rectangle (3.62,3.0);
+
+  \draw[road] (-0.1,0.45) .. controls (0.95,1.02) and (1.20,1.95) .. (1.95,3.35);
+  \draw[divider] (-0.1,0.45) .. controls (0.95,1.02) and (1.20,1.95) .. (1.95,3.35);
+  \draw[road] (0.15,2.65) .. controls (1.05,2.05) and (2.15,1.88) .. (3.95,2.05);
+  \draw[divider] (0.15,2.65) .. controls (1.05,2.05) and (2.15,1.88) .. (3.95,2.05);
+  \draw[road] (0.05,0.75) .. controls (1.25,1.18) and (2.48,1.20) .. (3.95,0.98);
+  \draw[divider] (0.05,0.75) .. controls (1.25,1.18) and (2.48,1.20) .. (3.95,0.98);
+
+  \draw[warnorange!85!black, line width=1.15pt, line cap=round]
+    (1.12,1.18) .. controls (1.36,1.83) and (1.58,2.42) .. (1.95,3.08);
+  \draw[warnorange!85!black, line width=1.15pt, line cap=round]
+    (0.72,2.32) .. controls (1.42,2.04) and (2.24,1.94) .. (3.44,2.02);
+
+  \foreach \x/\y/\ang/\col in {
+    0.72/0.58/18/sourceblue!70,
+    2.18/0.96/-4/sourceblue!70,
+    1.58/2.28/68/warnorange!85,
+    2.70/1.98/2/warnorange!85,
+    1.02/2.62/-28/warnorange!85
+  }{
+    \begin{scope}[shift={(\x,\y)}, rotate=\ang]
+      \node[draw=white, fill=\col, rounded corners=1pt,
+        minimum width=0.15cm, minimum height=0.34cm, inner sep=0pt] {};
+    \end{scope}
+  }
+
+  \draw[textgray!45, line width=0.5pt] (0,0) rectangle (3.8,3.2);
+  \node[smalllabel, anchor=west] at (0.12,0.20) {已知上下文};
+  \node[smalllabel, anchor=east] at (3.62,2.82) {待生成区域};
+\end{scope}
+
+\node[genbox, below=0.2cm of bevbox] (genmodel) {扩散模型学习分布并补全局部场景};
+
+% Right column
+\node[title] (rtitle) at (8.85,2.55) {仿真评测用途};
+\node[target, below=0.24cm of rtitle] (roadgraph) {生成路网图};
+\node[target, below=0.24cm of roadgraph] (scenario) {构造交通场景};
+\node[target, below=0.24cm of scenario] (planner) {规划器与行为模型评测};
+\node[smalllabel, below=0.12cm of planner, text width=2.6cm] (goal) {提高可控性\\与场景多样性};
+
+% Arrows
+\draw[arrow] (real.east) -- ($(bevbox.west)+(0,0.74)$);
+\draw[arrow] (manual.east) -- (bevbox.west);
+\draw[arrow] (log.east) -- ($(bevbox.west)+(0,-0.74)$);
+\draw[arrow] (bevbox.south) -- (genmodel.north);
+\draw[arrow] (bevbox.east) -- (roadgraph.west);
+\draw[arrow] (genmodel.east) -- ($(scenario.west)+(0,-0.08)$);
+\draw[arrow] (roadgraph.south) -- (scenario.north);
+\draw[arrow] (scenario.south) -- (planner.north);
+
+\begin{scope}[on background layer]
+  \node[draw=sourceblue!22, fill=sourceblue!3, rounded corners=5pt,
+    fit=(stitle)(real)(manual)(log)(limit), inner sep=0.22cm] {};
+  \node[draw=genpurple!22, fill=genpurple!3, rounded corners=5pt,
+    fit=(ctitle)(bevbox)(genmodel), inner sep=0.22cm] {};
+  \node[draw=evalgreen!22, fill=evalgreen!3, rounded corners=5pt,
+    fit=(rtitle)(roadgraph)(scenario)(planner)(goal), inner sep=0.22cm] {};
+\end{scope}
+\end{tikzpicture}
+\end{document}

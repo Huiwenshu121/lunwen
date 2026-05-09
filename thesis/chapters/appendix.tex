@@ -1,36 +1,31 @@
 % !TeX root = ../main.tex
 
-\chapter{代码与实验材料说明}
+\chapter{实验材料说明}
 
-本文代码工作基于 \path{/workspace/scenario-dreamer} 项目完成。为便于后续检查和复现实验，本附录列出与论文方法直接相关的文件和实验材料。
+本文实验基于已有向量化潜空间生成项目完成，并围绕边缘掩码条件生成任务进行了数据、模型和评测流程的改造。本附录概述与论文方法直接相关的实现内容和实验材料。
 
-\section{主要代码文件}
+\section{方法实现要点}
 
-\begin{longtable}{>{\raggedright\arraybackslash\footnotesize}p{0.42\textwidth}p{0.48\textwidth}}
+\begin{longtable}{p{0.24\textwidth}p{0.66\textwidth}}
   \toprule
-  文件路径 & 作用说明 \\
+  模块 & 作用说明 \\
   \midrule
-  \path{datasets/waymo/dataset_autoencoder_waymo.py} & edge-mask AE 数据构建、掩码定义、lane 切分、条件 mask 生成。 \\
-  \path{datasets/waymo/dataset_ldm_waymo.py} & LDM latent 数据读取、edge-mask 元信息校验、token 重排和条件 mask 同步。 \\
-  \path{nn_modules/autoencoder.py} & AE 条件 lane 数量预测、edge-mask 样本下的损失处理。 \\
-  \path{nn_modules/dit.py} & LDM 噪声预测网络中的 \maskraw embedding 和条件 token embedding。 \\
-  \path{nn_modules/ldm.py} & edge-mask 模式下的条件 latent 覆写和扩散采样流程。 \\
-  \path{scripts/check_edge_mask_data.py} & edge-mask 数据和 latent cache 完整性检查。 \\
-  \path{scripts/visualize_ldm_edge_mask_epoch_comparison.py} & 不同 checkpoint 的 edge-mask 生成可视化对比。 \\
+  数据构建 & 在 Waymo 预处理流程中加入边缘掩码样本生成、道路中心线边界切分、条件归属标记和掩码类别映射。 \\
+  自动编码器 & 在保持完整场景重建能力的基础上，加入掩码感知编码图和条件道路数量预测，使潜空间表示适配边缘掩码样本。 \\
+  潜空间扩散模型 & 在扩散去噪过程中注入掩码条件表示，并持续固定条件区域对应的潜空间表示，只对目标区域进行生成。 \\
+  数据检查 & 检查训练集和验证集的样本类型、掩码覆盖、条件元素数量、目标元素数量和验证样本来源。 \\
+  可视化评测 & 对比原始模型、仅替换自动编码器的模型和本文完整模型在相同验证样本上的生成效果。 \\
   \bottomrule
 \end{longtable}
 
 \section{实验材料}
 
-本文结果章节使用的 checkpoint 与输出材料如下：
+本文结果章节使用的实验材料包括三类：
 
 \begin{itemize}
-  \item 原始 AE checkpoint：\path{/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_autoencoder_waymo/last.ckpt}；
-  \item edge-mask AE checkpoint：\path{/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_autoencoder_waymo_edge_mask_v2_simenv_crop_from_legacy/epoch=009-step=76090.ckpt}；
-  \item 原始 LDM checkpoint：\path{/data-20T/scenario_dreamer/scratch/checkpoints/scenario_dreamer_ldm_large_waymo/last.ckpt}；
-  \item edge-mask LDM checkpoint：\path{/data-20T/scenario_dreamer/scratch/checkpoints/ldm_e9b8_rawmemb_from_base/epoch=015-step=97392.ckpt}；
-  \item AE 重建输出目录：\path{/workspace/paper/experiments/thesis_ae_epoch009_edge_mask_20260504_131129}；
-  \item LDM 推理输出目录：\path{/workspace/paper/experiments/thesis_epoch015_edge_mask_20260504_130951}。
+  \item 模型材料：原始 AE、边缘掩码微调 AE、原始 LDM 和边缘掩码微调 LDM；
+  \item 定量材料：数据覆盖统计、AE 重建误差、LDM 条件生成误差以及不同掩码类别下的汇总指标；
+  \item 可视化材料：AE 重建对比图、LDM 生成总览图以及单条带、邻双条带和四条带条件下的代表性案例图。
 \end{itemize}
 
-其中 LDM 推理输出目录包含 \path{summary_comparison.png}、\path{metrics.csv}、\path{metrics_summary.csv}、\path{best_by_mask.csv}、\path{input_audit.csv} 和 \path{metadata.json}；AE 重建输出目录包含 \path{summary_comparison.png}、逐样本重建图、\path{metrics.csv} 和 \path{metadata.json}。
+上述材料共同支撑第五章中的数据完整性检查、模型对比和局限性讨论。

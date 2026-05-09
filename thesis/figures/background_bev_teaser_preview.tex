@@ -1,0 +1,177 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{ctex}
+\usetikzlibrary{calc,arrows.meta}
+
+\definecolor{mapbg}{RGB}{248,249,250}
+\definecolor{panelborder}{RGB}{183,189,198}
+\definecolor{roadsurf}{RGB}{218,222,227}
+\definecolor{roadedge}{RGB}{146,154,164}
+\definecolor{lane}{RGB}{255,255,255}
+\definecolor{knownblue}{RGB}{66,120,180}
+\definecolor{genorange}{RGB}{221,139,48}
+\definecolor{egoblue}{RGB}{28,105,190}
+\definecolor{agentteal}{RGB}{40,145,132}
+\definecolor{agentgray}{RGB}{84,92,104}
+\definecolor{pedpink}{RGB}{193,72,121}
+\definecolor{textgray}{RGB}{39,46,55}
+
+\tikzset{
+  road/.style={draw=roadsurf, line width=15.5pt, line cap=round, line join=round},
+  edge/.style={draw=roadedge!70, line width=0.35pt, line cap=round},
+  divider/.style={draw=lane, line width=0.45pt, dash pattern=on 2.0pt off 2.0pt, line cap=round},
+  known/.style={draw=knownblue, line width=1.15pt, line cap=round},
+  generated/.style={draw=genorange, line width=1.15pt, line cap=round},
+  traj/.style={draw=egoblue!75, line width=0.55pt, -{Latex[length=1.35mm]}},
+  paneltitle/.style={font=\footnotesize, align=center, text=textgray},
+  tinylabel/.style={font=\scriptsize, text=textgray}
+}
+
+\newcommand{\panelbase}[2]{
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[mapbg] (0,0) rectangle (3.7,3.7);
+    \draw[panelborder, line width=0.45pt] (0,0) rectangle (3.7,3.7);
+    \clip (0.03,0.03) rectangle (3.67,3.67);
+}
+
+\newcommand{\finishpanel}{\end{scope}}
+
+\newcommand{\car}[5]{
+  \begin{scope}[shift={(#1,#2)}, rotate=#3]
+    \draw[white, line width=0.25pt, rounded corners=0.7pt, fill=#5]
+      (-0.12,-0.23) rectangle (0.12,0.23);
+    \fill[white, opacity=0.55] (-0.075,0.08) rectangle (0.075,0.16);
+  \end{scope}
+}
+
+\newcommand{\ped}[2]{
+  \fill[pedpink] (#1,#2) circle (0.055);
+  \draw[pedpink!55, line width=0.35pt] (#1,#2) circle (0.095);
+}
+
+\newcommand{\trafficlight}[2]{
+  \fill[agentgray] (#1,#2) circle (0.055);
+  \fill[red!70!black] ($(#1,#2)+(0,0.095)$) circle (0.025);
+  \fill[yellow!80!black] (#1,#2) circle (0.025);
+  \fill[green!60!black] ($(#1,#2)+(0,-0.095)$) circle (0.025);
+}
+
+\newcommand{\roadnetworkA}{
+  \draw[road] (-0.18,1.85) .. controls (0.90,1.92) and (2.45,1.78) .. (3.88,1.92);
+  \draw[road] (1.74,-0.25) .. controls (1.58,0.78) and (1.80,2.55) .. (2.16,3.95);
+  \draw[road] (0.02,0.40) .. controls (0.90,0.92) and (1.56,1.34) .. (2.02,1.88);
+  \draw[road] (1.84,1.84) .. controls (2.24,2.34) and (2.92,2.78) .. (3.86,3.12);
+  \draw[divider] (-0.18,1.85) .. controls (0.90,1.92) and (2.45,1.78) .. (3.88,1.92);
+  \draw[divider] (1.74,-0.25) .. controls (1.58,0.78) and (1.80,2.55) .. (2.16,3.95);
+  \draw[divider] (0.02,0.40) .. controls (0.90,0.92) and (1.56,1.34) .. (2.02,1.88);
+  \draw[divider] (1.84,1.84) .. controls (2.24,2.34) and (2.92,2.78) .. (3.86,3.12);
+}
+
+\newcommand{\crosswalks}{
+  \foreach \i in {0,...,5}{
+    \draw[white, line width=0.9pt] (0.62+0.10*\i,1.58) -- (0.68+0.10*\i,2.13);
+    \draw[white, line width=0.9pt] (2.36+0.11*\i,1.56) -- (2.32+0.11*\i,2.12);
+  }
+}
+
+\begin{document}
+\begin{tikzpicture}[font=\small]
+  % (a) Logged scene.
+  \panelbase{0}{0}
+    \roadnetworkA
+    \crosswalks
+    \draw[known] (-0.18,1.85) .. controls (0.90,1.92) and (2.45,1.78) .. (3.88,1.92);
+    \draw[known] (1.74,-0.25) .. controls (1.58,0.78) and (1.80,2.55) .. (2.16,3.95);
+    \draw[traj] (1.22,0.56) .. controls (1.55,0.92) and (1.74,1.28) .. (1.84,1.65);
+    \draw[traj, draw=agentteal!80] (0.34,1.82) .. controls (0.90,1.91) and (1.42,1.88) .. (1.82,1.84);
+    \car{1.72}{1.08}{-10}{ }{egoblue}
+    \car{0.82}{1.85}{91}{ }{agentteal}
+    \car{2.62}{1.92}{88}{ }{agentgray}
+    \car{2.07}{2.74}{-8}{ }{agentgray!85}
+    \ped{0.74}{2.43}
+    \ped{2.86}{1.22}
+    \trafficlight{1.30}{2.26}
+    \trafficlight{2.44}{1.42}
+  \finishpanel
+  \node[paneltitle] at (1.85,-0.26) {(a) 真实驾驶记录};
+
+  % (b) Masked context.
+  \panelbase{4.05}{0}
+    \roadnetworkA
+    \crosswalks
+    \fill[mapbg, opacity=0.96] (1.15,1.15) rectangle (2.60,2.58);
+    \draw[genorange, dashed, line width=0.7pt] (1.15,1.15) rectangle (2.60,2.58);
+    \draw[known] (-0.18,1.85) .. controls (0.48,1.90) and (0.86,1.91) .. (1.12,1.88);
+    \draw[known] (2.62,1.84) .. controls (3.00,1.85) and (3.38,1.88) .. (3.88,1.92);
+    \draw[known] (1.74,-0.25) .. controls (1.62,0.44) and (1.62,0.86) .. (1.70,1.12);
+    \draw[known] (1.98,2.60) .. controls (2.04,3.00) and (2.10,3.42) .. (2.16,3.95);
+    \draw[known] (0.02,0.40) .. controls (0.70,0.80) and (1.02,1.02) .. (1.20,1.16);
+    \draw[known] (2.54,2.32) .. controls (2.82,2.56) and (3.30,2.87) .. (3.86,3.12);
+    \car{0.82}{1.85}{91}{ }{agentteal}
+    \car{2.95}{1.91}{88}{ }{agentgray}
+    \ped{0.74}{2.43}
+    \node[tinylabel, anchor=south east, text=genorange!85!black] at (2.54,1.18) {masked};
+  \finishpanel
+  \node[paneltitle] at (5.90,-0.26) {(b) 局部掩码条件};
+
+  % (c) Generated road graph.
+  \panelbase{8.10}{0}
+    \roadnetworkA
+    \crosswalks
+    \draw[known] (-0.18,1.85) .. controls (0.48,1.90) and (0.86,1.91) .. (1.12,1.88);
+    \draw[known] (2.62,1.84) .. controls (3.00,1.85) and (3.38,1.88) .. (3.88,1.92);
+    \draw[known] (1.74,-0.25) .. controls (1.62,0.44) and (1.62,0.86) .. (1.70,1.12);
+    \draw[known] (1.98,2.60) .. controls (2.04,3.00) and (2.10,3.42) .. (2.16,3.95);
+    \draw[known] (0.02,0.40) .. controls (0.70,0.80) and (1.02,1.02) .. (1.20,1.16);
+    \draw[known] (2.54,2.32) .. controls (2.82,2.56) and (3.30,2.87) .. (3.86,3.12);
+    \draw[genorange!75, dashed, line width=0.65pt] (1.15,1.15) rectangle (2.60,2.58);
+    \draw[generated] (1.10,1.88) .. controls (1.52,1.94) and (2.10,1.80) .. (2.64,1.84);
+    \draw[generated] (1.70,1.10) .. controls (1.66,1.42) and (1.78,2.08) .. (1.98,2.62);
+    \draw[generated] (1.18,1.14) .. controls (1.56,1.42) and (1.82,1.62) .. (2.08,1.90);
+    \draw[generated] (1.90,1.88) .. controls (2.06,2.08) and (2.30,2.25) .. (2.58,2.36);
+    \car{1.70}{1.50}{-8}{ }{egoblue}
+    \car{2.44}{1.88}{88}{ }{agentgray}
+    \ped{2.83}{1.22}
+  \finishpanel
+  \node[paneltitle] at (9.95,-0.26) {(c) 生成路网补全};
+
+  % (d) Simulation scene.
+  \panelbase{12.15}{0}
+    \roadnetworkA
+    \crosswalks
+    \draw[knownblue!45, line width=0.75pt] (-0.18,1.85) .. controls (0.90,1.92) and (2.45,1.78) .. (3.88,1.92);
+    \draw[genorange, line width=0.95pt] (1.74,-0.25) .. controls (1.58,0.78) and (1.80,2.55) .. (2.16,3.95);
+    \draw[traj] (1.34,0.42) .. controls (1.62,0.86) and (1.76,1.30) .. (1.82,1.72);
+    \draw[traj, draw=agentteal!80] (3.42,1.96) .. controls (2.74,1.88) and (2.22,1.84) .. (1.84,1.86);
+    \draw[traj, draw=agentgray!75] (2.15,3.40) .. controls (2.05,2.82) and (1.95,2.38) .. (1.86,2.02);
+    \car{1.68}{1.05}{-10}{ }{egoblue}
+    \car{3.05}{1.94}{88}{ }{agentteal}
+    \car{2.04}{2.86}{-8}{ }{agentgray}
+    \car{1.02}{0.93}{-55}{ }{agentgray!80}
+    \car{0.68}{1.84}{91}{ }{agentteal!75}
+    \ped{0.74}{2.43}
+    \ped{2.75}{1.22}
+    \ped{3.08}{2.82}
+    \trafficlight{1.30}{2.26}
+    \trafficlight{2.44}{1.42}
+  \finishpanel
+  \node[paneltitle] at (14.00,-0.26) {(d) 仿真评测场景};
+
+  % Compact legend.
+  \begin{scope}[shift={(3.05,4.08)}]
+    \draw[known] (0,0) -- (0.48,0);
+    \node[tinylabel, anchor=west] at (0.56,0) {已知路网};
+    \draw[generated] (1.62,0) -- (2.10,0);
+    \node[tinylabel, anchor=west] at (2.18,0) {生成补全};
+    \draw[traj] (3.36,-0.02) -- (3.82,-0.02);
+    \node[tinylabel, anchor=west] at (3.90,0) {车辆轨迹};
+    \begin{scope}[shift={(5.08,0)}]
+      \draw[white, line width=0.25pt, rounded corners=0.7pt, fill=egoblue] (-0.08,-0.13) rectangle (0.08,0.13);
+    \end{scope}
+    \node[tinylabel, anchor=west] at (5.24,0) {主车};
+    \begin{scope}[shift={(6.04,0)}]
+      \draw[white, line width=0.25pt, rounded corners=0.7pt, fill=agentteal] (-0.08,-0.13) rectangle (0.08,0.13);
+    \end{scope}
+    \node[tinylabel, anchor=west] at (6.20,0) {交通参与者};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

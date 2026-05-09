@@ -2,19 +2,19 @@
 
 \chapter{方法设计}
 
-本章介绍本文的核心方法。本文并不改变 Scenario Dreamer 的总体两阶段生成范式，而是在其条件生成机制上进行扩展。方法设计围绕一个目标展开：把原始固定 partition 生成改为可表达多种边缘上下文的 edge-mask 条件生成，使模型能够固定 FOV 中任意边缘条带组合，并生成其余区域内的道路中心线和交通参与者。
+本章介绍本文的核心方法。本文并不改变已有向量化场景生成模型的总体两阶段范式\cite{rowe2025scenariodreamer}，而是在其条件生成机制上进行扩展。方法设计围绕一个目标展开：把原始固定分区生成改为可表达多种边缘上下文的边缘掩码条件生成，使模型能够固定局部视野中的任意边缘条带组合，并生成其余区域内的道路中心线和交通参与者。
 
 \section{问题定义}
 
-设一个局部交通场景为 $\mathcal{I}=\{\mathcal{O},\mathcal{M}\}$。其中，$\mathcal{O}$ 表示交通参与者集合，每个参与者由二维位置、速度、朝向、长宽和类别等属性表示；$\mathcal{M}=\{\mathcal{L},\mathbf{A}\}$ 表示路网图，$\mathcal{L}$ 为道路中心线集合，$\mathbf{A}$ 为中心线之间的拓扑连接关系。本文沿用 Scenario Dreamer 的局部视野设定，将模型处理区域定义为以自车为中心、边长为 $64\mathrm{m}$ 的正方形 FOV。
+设一个局部交通场景为 $\mathcal{I}=\{\mathcal{O},\mathcal{M}\}$。其中，$\mathcal{O}$ 表示交通参与者集合，每个参与者由二维位置、速度、朝向、长宽和类别等属性表示；$\mathcal{M}=\{\mathcal{L},\mathbf{A}\}$ 表示路网图，$\mathcal{L}$ 为道路中心线集合，$\mathbf{A}$ 为中心线之间的拓扑连接关系。本文沿用已有工作的局部视野设定\cite{rowe2025scenariodreamer}，将模型处理区域定义为以自车为中心、边长为 $64\mathrm{m}$ 的正方形区域。
 
-在完整初始场景生成中，模型学习从真实数据分布 $p(\mathcal{I})$ 中采样新的场景。本文关注的条件生成任务则为：给定场景中一部分 token 作为条件集合 $\mathcal{C}$，生成其余目标集合 $\mathcal{T}$，并使 $\mathcal{C}\cup\mathcal{T}$ 构成几何连续、拓扑合理的完整局部场景。与图像 inpainting 不同，$\mathcal{C}$ 和 $\mathcal{T}$ 不是像素集合，而是 lane token 和 agent token 的集合。因此，条件区域的定义必须最终落到 token 级别。
+在完整初始场景生成中，模型学习从真实数据分布 $p(\mathcal{I})$ 中采样新的场景。本文关注的条件生成任务则为：给定场景中的一部分元素作为条件集合 $\mathcal{C}$，生成其余目标集合 $\mathcal{T}$，并使 $\mathcal{C}\cup\mathcal{T}$ 构成几何连续、拓扑合理的完整局部场景。与图像补全不同，$\mathcal{C}$ 和 $\mathcal{T}$ 不是像素集合，而是道路中心线和交通参与者等结构化元素的集合。因此，条件区域的定义必须最终落到场景元素级别。
 
-本文把 mask 区域定义为条件区域，把非 mask 区域定义为生成目标。对任意 token $x_i$，若其 \conditionmask 为 True，则该 token 在训练和推理中作为可见上下文；若其 \conditionmask 为 False，则该 token 属于生成目标。对于 agent，本文根据 agent 中心点是否位于 mask 区域判断其条件归属；对于 lane，本文根据 lane 重采样点落入 mask 区域的比例判断其条件归属。
+本文把掩码区域定义为条件区域，把非掩码区域定义为生成目标。对任意场景元素 $x_i$，若其属于条件区域，则在训练和推理中作为可见上下文；否则属于生成目标。对于交通参与者，本文根据其中心点是否位于掩码区域判断条件归属；对于道路中心线，本文根据其重采样点落入掩码区域的比例判断条件归属。
 
 \section{边缘掩码定义}
 
-edge-mask 的基本思想是用 FOV 边缘条带描述可见上下文。设 FOV 边长为 $L=64\mathrm{m}$，坐标原点位于自车中心，坐标范围为 $[-L/2,L/2]\times[-L/2,L/2]$。对四条边分别向内取 $L/3$ 的条带作为候选条件区域。由于 $L/2-L/3=L/6$，当 $L=64$ 时，内边界为约 $10.67\mathrm{m}$。四个边缘条带定义如下：
+边缘掩码的基本思想是用局部视野边缘条带描述可见上下文。设视野边长为 $L=64\mathrm{m}$，坐标原点位于自车中心，坐标范围为 $[-L/2,L/2]\times[-L/2,L/2]$。对四条边分别向内取 $L/3$ 的条带作为候选条件区域。由于 $L/2-L/3=L/6$，当 $L=64$ 时，内边界为约 $10.67\mathrm{m}$。四个边缘条带定义如下：
 
 \begin{itemize}
   \item 左边缘：$x \leq -L/6$；
@@ -23,13 +23,13 @@ edge-mask 的基本思想是用 FOV 边缘条带描述可见上下文。设 FOV 
   \item 上边缘：$y \geq L/6$。
 \end{itemize}
 
-本文使用四个 bit 编码原始掩码：左、右、下、上分别对应 $1,2,4,8$。任意非空 bit 组合都是一个合法的 \maskraw，因此共有 $2^4-1=15$ 种原始掩码。该编号保留了方向信息，适合模型条件输入和可视化分析。
+本文使用四个二值位编码原始掩码：左、右、下、上分别对应 $1,2,4,8$。任意非空组合都是一个合法的 \maskraw，因此共有 $2^4-1=15$ 种原始掩码。该编号保留了方向信息，适合模型条件输入和可视化分析。
 
 为了从更抽象的层面分析掩码结构，本文进一步把 15 种原始掩码按旋转等价关系折叠为 5 类 \maskclass，如表 \ref{tab:mask-class} 所示。单条带表示只固定一个方向；邻双条带表示固定相邻两条边；对双条带表示固定相对两条边；三条带表示只留下一个方向附近区域供生成；四条带表示固定全部边缘条带、主要生成中心区域。
 
 \begin{table}[htbp]
   \centering
-  \caption{edge-mask 原始掩码与旋转等价类别}
+  \caption{边缘掩码的原始编号与旋转等价类别}
   \label{tab:mask-class}
   \begin{tabular}{cll}
     \toprule
@@ -44,116 +44,69 @@ edge-mask 的基本思想是用 FOV 边缘条带描述可见上下文。设 FOV 
   \end{tabular}
 \end{table}
 
-为便于直观理解，图 \ref{fig:edge-mask-overview} 将 15 种原始掩码按 5 个旋转等价类分行展示。蓝色区域表示 \conditionmask 为 True 的条件区域，模型在训练和推理中将其作为可见上下文；白色区域表示需要生成的目标区域；虚线框表示四条边内缩后的中心区域。可以看到，\maskraw 保留具体方向信息，而 \maskclass 只保留旋转等价后的几何形态。
+为便于直观理解，图 \ref{fig:edge-mask-overview} 展示了无掩码样本和 15 种原始掩码的区域定义。蓝色区域表示条件区域，模型在训练和推理中将其作为可见上下文；白色区域表示需要生成的目标区域；虚线框表示四条边内缩后的中心区域。可以看到，原始掩码编号保留具体方向信息，而掩码类别只保留旋转等价后的几何形态。
 
-该设计兼顾了方向可控性和训练可分析性。模型在具体训练时使用 \maskraw 作为条件 embedding，从而知道当前固定的是哪几个方向；实验分析时可以按 \maskclass 汇总，以观察不同掩码形态的难度差异。
+该设计兼顾了方向可控性和训练可分析性。模型在具体训练时使用原始掩码编号作为条件嵌入，从而知道当前固定的是哪几个方向；实验分析时可以按掩码类别汇总，以观察不同掩码形态的难度差异。
 
-\newcommand{\drawedgemasktile}[7]{%
-  \begin{scope}[shift={#1}]
-    \fill[gray!4] (0,0) rectangle (1.2,1.2);
-    \ifnum#4=1 \fill[blue!28] (0,0) rectangle (0.4,1.2); \fi
-    \ifnum#5=1 \fill[blue!28] (0.8,0) rectangle (1.2,1.2); \fi
-    \ifnum#6=1 \fill[blue!28] (0,0) rectangle (1.2,0.4); \fi
-    \ifnum#7=1 \fill[blue!28] (0,0.8) rectangle (1.2,1.2); \fi
-    \draw[gray!45, dashed, line width=0.35pt] (0.4,0.4) rectangle (0.8,0.8);
-    \draw[line width=0.45pt] (0,0) rectangle (1.2,1.2);
-    \node[font=\scriptsize] at (0.6,0.6) {\texttt{#2}};
-    \node[font=\scriptsize] at (0.6,-0.20) {类 #3};
-  \end{scope}
-}
-
-\begin{center}
+\begin{figure}[htbp]
   \centering
-  \resizebox{0.86\textwidth}{!}{%
-  \begin{tikzpicture}[
-    font=\small,
-    rowlabel/.style={anchor=east, align=right, font=\small}
-  ]
-    \node[rowlabel] at (-0.35,7.25) {类 0\\单条带};
-    \drawedgemasktile{(0.0,6.65)}{1}{0}{1}{0}{0}{0}
-    \drawedgemasktile{(1.55,6.65)}{2}{0}{0}{1}{0}{0}
-    \drawedgemasktile{(3.10,6.65)}{4}{0}{0}{0}{1}{0}
-    \drawedgemasktile{(4.65,6.65)}{8}{0}{0}{0}{0}{1}
-
-    \node[rowlabel] at (-0.35,5.55) {类 1\\邻双条带};
-    \drawedgemasktile{(0.0,4.95)}{5}{1}{1}{0}{1}{0}
-    \drawedgemasktile{(1.55,4.95)}{9}{1}{1}{0}{0}{1}
-    \drawedgemasktile{(3.10,4.95)}{6}{1}{0}{1}{1}{0}
-    \drawedgemasktile{(4.65,4.95)}{10}{1}{0}{1}{0}{1}
-
-    \node[rowlabel] at (-0.35,3.85) {类 2\\对双条带};
-    \drawedgemasktile{(0.0,3.25)}{3}{2}{1}{1}{0}{0}
-    \drawedgemasktile{(1.55,3.25)}{12}{2}{0}{0}{1}{1}
-
-    \node[rowlabel] at (-0.35,2.15) {类 3\\三条带};
-    \drawedgemasktile{(0.0,1.55)}{7}{3}{1}{1}{1}{0}
-    \drawedgemasktile{(1.55,1.55)}{11}{3}{1}{1}{0}{1}
-    \drawedgemasktile{(3.10,1.55)}{13}{3}{1}{0}{1}{1}
-    \drawedgemasktile{(4.65,1.55)}{14}{3}{0}{1}{1}{1}
-
-    \node[rowlabel] at (-0.35,0.45) {类 4\\四条带};
-    \drawedgemasktile{(0.0,-0.15)}{15}{4}{1}{1}{1}{1}
-  \end{tikzpicture}
-  }
-  {\captionsetup{hypcap=false}
-  \captionof{figure}{edge-mask 的 15 种原始掩码及 5 类旋转等价掩码示意}
-  \label{fig:edge-mask-overview}}
-\end{center}
+  \includegraphics[width=\textwidth,height=0.76\textheight,keepaspectratio]{edge_mask_definitions.jpg}
+  \caption{边缘掩码的 15 种原始编号及 5 类旋转等价掩码示意}
+  \label{fig:edge-mask-overview}
+\end{figure}
 
 \section{数据构建流程}
 
-数据构建是本文方法的关键部分。如果掩码样本与旧 partition 样本混合，模型会同时看到两种不一致的条件语义，进而影响训练稳定性。因此，本文在 Waymo AE 数据预处理流程中加入显式的 \texttt{mask\_mode=edge\_mask} 选项。默认配置仍保留原始 partition 行为，只有打开 edge-mask 模式时才使用本文的数据策略。
+数据构建是本文方法的关键部分。如果掩码样本与旧固定分区样本混合，模型会同时看到两种不一致的条件语义，进而影响训练稳定性。因此，本文在 Waymo AE 数据预处理流程中加入边缘掩码数据构建分支。默认配置仍保留原始固定分区行为，只有使用边缘掩码模式时才采用本文的数据策略。
 
-对于每个有效 Waymo 原始场景和时间步，本文写出两类样本。第一类是 initial 样本，表示完整 FOV 的初始场景，用于保持 AE 的完整场景重建能力。该类样本的 \texttt{sample\_kind} 为 0，\maskraw 为 0，\maskclass 为 -1，agent 和 lane 的 \conditionmask 均为 False。第二类是 edge-mask 样本，表示带条件区域的训练样本。该类样本的 \texttt{sample\_kind} 为 1，\maskraw 取 $1$ 到 $15$，\maskclass 由表 \ref{tab:mask-class} 映射得到。
+对于每个有效 Waymo 原始场景和时间步，本文写出两类样本。第一类是完整初始样本，表示完整局部视野的初始场景，用于保持 AE 的完整场景重建能力。该类样本不指定边缘条件，所有交通参与者和道路中心线都视为非条件元素。第二类是边缘掩码样本，表示带条件区域的训练样本。该类样本使用 $1$ 到 $15$ 的原始掩码编号，掩码类别由表 \ref{tab:mask-class} 映射得到。
 
-为了避免训练集规模膨胀到 15 倍，本文没有对每个原始场景展开全部 15 种掩码，而是采用确定性的均衡采样策略。具体地，样本索引先通过取模在 5 个 \maskclass 之间轮转，再在该类包含的 \maskraw 列表中轮转。这样长期看各类掩码分布较均衡，同时每个原始场景只额外产生一个 edge-mask 样本，控制了预处理和训练成本。
+为了避免训练集规模膨胀到 15 倍，本文没有对每个原始场景展开全部 15 种掩码，而是采用确定性的均衡采样策略。具体地，样本索引先在 5 个掩码类别之间轮转，再在该类包含的原始掩码编号列表中轮转。这样长期看各类掩码分布较均衡，同时每个原始场景只额外产生一个边缘掩码样本，控制了预处理和训练成本。
 
-道路中心线跨越掩码边界是数据构建中的主要难点。若一个 lane token 同时包含 mask 内和 mask 外的点，则条件归属不清晰。本文采用与仿真环境裁剪一致的处理方式：先将 compact lane graph 中的中心线重采样为更高分辨率折线，再计算相邻点的 mask membership 是否发生变化，并在变化位置切分 lane segment。切分后重新建立前驱、后继、左邻和右邻关系，再进入原有的道路点重采样和图构建流程。这样得到的 lane token 更接近单一区域语义。
+道路中心线跨越掩码边界是数据构建中的主要难点。若一条道路中心线同时包含掩码内和掩码外的点，则条件归属不清晰。本文采用与仿真环境裁剪一致的处理方式：先将压缩道路图中的中心线重采样为更高分辨率折线，再判断相邻点的区域归属是否发生变化，并在变化位置切分道路片段。切分后重新建立前驱、后继、左邻和右邻关系，再进入原有的道路点重采样和图构建流程。这样得到的道路元素更接近单一区域语义。
 
-完成几何处理后，本文为 agent 和 lane 构建条件标记。对于 agent，若其中心点落在 edge-mask 区域内，则 \conditionmask=True；否则为 False。对于 lane，若其重采样点中落在 mask 区域内的比例不低于 0.5，则 \conditionmask=True；否则为 False。需要生成的 token 数量可由条件标记直接得到：
+完成几何处理后，本文为交通参与者和道路中心线构建条件标记。对于交通参与者，若其中心点落在边缘掩码区域内，则标记为条件元素；否则标记为生成目标。对于道路中心线，若其重采样点中落在掩码区域内的比例不低于 0.5，则标记为条件元素；否则标记为生成目标。需要生成的元素数量可由条件标记直接得到：
 
 \begin{equation}
-  N_o^{gen}=\sum_i \mathbb{I}[\neg m_i^o], \qquad
-  N_l^{gen}=\sum_j \mathbb{I}[\neg m_j^l],
+  N_o^{\mathrm{gen}}=\sum_i (1-m_i^o), \qquad
+  N_l^{\mathrm{gen}}=\sum_j (1-m_j^l),
 \end{equation}
-
-其中 $m_i^o$ 表示第 $i$ 个 agent 的条件标记，$m_j^l$ 表示第 $j$ 个 lane 的条件标记。该数量随后作为 AE 条件 lane distribution head 和 LDM 训练的重要监督或条件信息。
+\noindent 其中 $m_i^o,m_j^l\in\{0,1\}$ 分别表示第 $i$ 个交通参与者和第 $j$ 条道路中心线的条件标记，取 1 表示该元素属于条件区域，取 0 表示属于生成目标。该数量随后作为自动编码器中条件车道数量预测分支和 LDM 训练的重要监督或条件信息。
 
 \section{自动编码器微调}
 
-Scenario Dreamer 的 AE 将向量化场景编码为 agent latent 和 lane latent，并通过解码器重建 agent 状态、lane 几何和 lane 连接关系。本文在该 AE 基础上微调，而不是重新训练模型，原因有两点。其一，原始 AE 已经学习到较稳定的道路和 agent 表示，从该模型继续训练可以减少计算成本。其二，本文的目标是改变条件生成策略，而不是改变基础场景表示能力，因此微调更符合任务需求。
+已有模型中的 AE 将向量化场景编码为交通参与者和道路中心线的潜空间表示，并通过解码器重建交通参与者状态、道路几何和道路连接关系。本文在该 AE 基础上微调，而不是重新训练模型，原因有两点。其一，原始 AE 已经学习到较稳定的道路和交通参与者表示，从该模型继续训练可以减少计算成本。其二，本文的目标是改变条件生成策略，而不是改变基础场景表示能力，因此微调更符合任务需求。
 
-在 edge-mask 样本中，AE 编码器需要避免条件 token 和目标 token 在编码阶段无约束地混合信息。本文对 encoder graph 进行 mask-aware 过滤：agent-agent 边仅在源和目标 agent 的 \conditionmask 相同时保留；lane-lane 边仅在源和目标 lane 的 \conditionmask 相同时保留；lane-agent 边仅在 lane 和 agent 的条件标记相同时保留。这样可以让条件区域和目标区域在编码阶段形成相对独立的上下文，减少目标区域直接泄露到条件查询中的风险。
+在边缘掩码样本中，AE 编码器需要避免条件元素和目标元素在编码阶段无约束地混合信息。本文对编码阶段的关系图进行掩码感知过滤：交通参与者之间的边仅在两端条件归属相同时保留；道路中心线之间的边仅在两端条件归属相同时保留；道路中心线与交通参与者之间的边也仅在二者条件归属相同时保留。这样可以让条件区域和目标区域在编码阶段形成相对独立的上下文，减少目标区域直接泄露到条件查询中的风险。
 
-AE 中的 query token 用于预测非条件区域需要生成的 lane 数量。在原始 partition 设定中，该预测对应固定半区后的 lane 数量；在本文方法中，该预测目标改为 \texttt{num\_lanes\_to\_generate}，即 \conditionmask=False 的 lane token 数量。对于 initial 样本，该数量被设为 0，且条件 lane distribution loss 不参与总损失。对于 edge-mask 样本，该损失参与训练，使模型学习从 mask 区域道路上下文估计非 mask 区域的道路复杂度。
+AE 中的查询表示用于预测非条件区域需要生成的道路中心线数量。在原始固定分区设定中，该预测对应固定半区后的道路中心线数量；在本文方法中，该预测目标改为非条件道路元素的数量。对于完整初始样本，该数量被设为 0，且条件车道数量预测损失不参与总损失。对于边缘掩码样本，该损失参与训练，使模型学习从掩码区域道路上下文估计非掩码区域的道路复杂度。
 
-AE 的重建损失仍覆盖完整场景，而不是只覆盖非条件区域。这一点是本文实现中的一个重要边界：edge-mask 对 AE 的主要影响在于条件标记、encoder attention 隔离和 lane 数量预测，而不是把 AE 改造成只重建未知区域的模型。这样的设计保留了 AE 原有完整重建能力，也让后续 LDM 缓存的 latent 仍表示完整场景。
+AE 的重建损失仍覆盖完整场景，而不是只覆盖非条件区域。这一点是本文实现中的一个重要边界：边缘掩码对 AE 的主要影响在于条件标记、编码阶段的信息隔离和道路数量预测，而不是把 AE 改造成只重建未知区域的模型。这样的设计保留了 AE 原有完整重建能力，也让 LDM 缓存阶段得到的潜空间表示仍对应完整场景。
 
 \section{潜空间扩散模型微调}
 
-LDM 微调依赖 AE 缓存出的 latent 样本。本文在缓存时将 edge-mask 元信息一并写入 latent pickle，包括 \texttt{sample\_kind}、\maskraw、\maskclass、agent 和 lane 的 \conditionmask、需要生成的 agent 数量和 lane 数量。这样 LDM 数据集可以在 latent 空间继续使用与 AE 相同的条件划分，避免重新从几何空间推断掩码。
+LDM 微调依赖 AE 缓存出的潜空间样本。本文在缓存时将边缘掩码信息一并保存，包括样本类型、掩码编号、掩码类别、交通参与者和道路中心线的条件归属，以及需要生成的交通参与者数量和道路中心线数量。这样 LDM 数据集可以在潜空间中继续使用与 AE 相同的条件划分，避免重新从几何空间推断掩码。
 
-在 LDM 训练数据读取阶段，本文优先读取显式 \conditionmask，并在 token 重排时同步重排 agent latent、lane latent、lane graph edge index 和条件标记。对于 Waymo 数据，Scenario Dreamer 原始方法使用递归排序缓解集合扩散中的排列歧义；edge-mask 条件生成必须保证条件标记与重排后的 token 顺序一致，否则去噪损失和可视化指标会错位。
+在 LDM 训练数据读取阶段，本文优先读取显式条件标记，并在元素重排时同步调整交通参与者表示、道路表示、道路连接关系和条件标记。对于 Waymo 数据，原始方法使用递归排序缓解集合扩散中的排列歧义\cite{rowe2025scenariodreamer}；边缘掩码条件生成必须保证条件标记与重排后的元素顺序一致，否则去噪损失和可视化指标会错位。
 
-模型结构方面，本文在 DiT 噪声预测网络中加入掩码条件。具体地，\maskraw 被输入到一个 label embedder 中，得到 per-scene 的掩码 embedding，再根据 agent 和 lane 所属 batch 分配到各 token。同时，lane 和 agent 的条件标记也分别通过 embedding 注入 token 表示。为了兼容旧 checkpoint，新加入的掩码条件 embedding 和条件标记 embedding 在初始化时置零，使模型初始行为尽量接近原始模型，再通过微调学习新的条件语义。
+模型结构方面，本文在 DiT 噪声预测网络中加入掩码条件。具体地，原始掩码编号被转换为场景级的掩码表示，再分配到该场景内的交通参与者和道路中心线元素。同时，二者的条件标记也分别通过嵌入向量注入元素表示。为了兼容原始模型权重，新加入的掩码条件表示和条件标记表示在初始化时置零，使模型初始行为尽量接近原始模型，再通过微调学习新的条件语义。
 
-扩散采样时，若 mode 为 edge-mask，模型先随机初始化所有 agent 和 lane latent，然后将条件 token 替换为 AE 编码得到的真实 latent。在每个反向去噪步骤之后，模型再次用真实 latent 覆写条件 token，只保留非条件 token 的采样结果。这个过程可写为：
+扩散采样时，在边缘掩码条件下，模型先随机初始化所有交通参与者和道路中心线的潜空间表示，然后将条件元素替换为 AE 编码得到的真实表示。在每个反向去噪步骤之后，模型再次用真实表示固定条件元素，只保留非条件元素的采样结果。这个过程可写为：
 
 \begin{equation}
   \mathbf{h}_{t-1}^{cond} \leftarrow \mathbf{h}_{0}^{cond}, \qquad
   \mathbf{h}_{t-1}^{gen} \leftarrow f_\theta(\mathbf{h}_{t}^{cond}, \mathbf{h}_{t}^{gen}, t, c),
 \end{equation}
-
-其中 $\mathbf{h}^{cond}$ 为条件 token latent，$\mathbf{h}^{gen}$ 为生成 token latent，$c$ 包含时间步、场景类型、token 数量和 \maskraw 等条件。该机制与图像 inpainting 中固定已知像素的思想一致，但操作对象是结构化 latent token。
+\noindent 其中 $\mathbf{h}^{cond}$ 为条件元素的潜空间表示，$\mathbf{h}^{gen}$ 为生成元素的潜空间表示，$c$ 包含时间步、场景类型、元素数量和掩码编号等条件。该机制与图像补全中固定已知像素的思想一致，但操作对象是结构化场景元素的潜空间表示。
 
 \section{数据检查与可视化验证}
 
-由于 edge-mask 条件生成涉及数据字段、token 排序、checkpoint 组合和推理图构造等多个细节，本文将检查流程作为方法的一部分。数据完整性检查包括：必要字段是否存在，\texttt{sample\_kind} 是否合法，edge-mask 样本的 \maskraw 是否位于 $1$ 到 $15$，\maskclass 是否与 \maskraw 匹配，agent 和 lane 的 \conditionmask 长度是否与 token 数一致，\texttt{num\_agents\_to\_generate} 和 \texttt{num\_lanes\_to\_generate} 是否等于非条件 token 数，以及训练集和验证集是否覆盖全部掩码类型。
+由于边缘掩码条件生成涉及样本类型、掩码归属、元素排序、模型组合和推理图构造等多个细节，本文将检查流程作为方法闭环的一部分。数据完整性检查主要确认三类问题：第一，样本是否能够清晰区分完整初始场景和边缘掩码场景；第二，边缘掩码样本的原始编号、旋转等价类别和条件标记是否相互一致；第三，条件元素与目标元素的数量是否和几何区域划分一致，并且训练集和验证集是否覆盖全部掩码类型。
 
-可视化验证流程主要用于比较 baseline 和微调模型。标准对比中，输入来自验证集样本，包含一个 initial 样本和若干 bottom 条带相关的 edge-mask 样本。对比模型包括原始 LDM 加原始 AE、原始 LDM 加微调 AE，以及若干 epoch 的微调 LDM 加微调 AE。推理时必须确保 AE 编码后的 latent、ground truth/reference 和条件 mask 使用同一 LDM token 顺序，LDM 输入 graph 使用 complete graph，而不是直接复用 AE encoder graph。
+可视化验证流程主要用于比较未适配边缘掩码的对照模型和本文微调后的模型。标准对比中，输入来自验证集样本，包含一个完整初始样本和若干个将下侧边缘条带作为主要条件区域的边缘掩码样本。推理时必须确保编码后的潜空间表示、真实参考场景和条件标记使用同一元素顺序，并使用扩散模型采样所需的完整连接图，而不是直接复用自动编码器编码阶段的局部连接图。
 
-本文在结果章节围绕这些检查项组织实验结果，并使用实际运行生成的 summary comparison 图、metrics summary 表和不同 mask 下的可视化案例，对 AE 与 LDM checkpoint 的效果进行分析。
+本文在结果章节围绕这些检查项组织实验结果，并使用可视化总览、指标汇总表和不同掩码下的案例图，对自动编码器与潜空间扩散模型的效果进行分析。
 
 \section{本章小结}
 
-本章详细介绍了 edge-mask 条件生成方法。该方法的核心不是替换 Scenario Dreamer 的基础模型，而是重新定义条件区域、构建带掩码元信息的数据样本、微调 AE 和 LDM，并通过严格的检查流程保证训练和推理语义一致。下一章将介绍实验设计，包括数据集、训练阶段、对比设置和评价指标。
+本章详细介绍了边缘掩码条件生成方法。该方法的核心不是替换基础生成模型，而是重新定义条件区域、构建带掩码信息的数据样本、微调 AE 和 LDM，并通过严格的检查流程保证训练和推理语义一致。下一章将介绍实验设计，包括数据集、训练阶段、对比设置和评价指标。

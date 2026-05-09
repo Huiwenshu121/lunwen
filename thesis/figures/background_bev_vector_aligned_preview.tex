@@ -1,0 +1,172 @@
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage{ctex}
+\usetikzlibrary{calc,arrows.meta}
+
+\definecolor{mapbg}{RGB}{252,252,252}
+\definecolor{roadedge}{RGB}{188,193,199}
+\definecolor{roadsurf}{RGB}{219,223,228}
+\definecolor{lanemark}{RGB}{118,124,132}
+\definecolor{knownblue}{RGB}{59,112,176}
+\definecolor{genorange}{RGB}{224,137,35}
+\definecolor{egored}{RGB}{201,85,76}
+\definecolor{agentblue}{RGB}{117,157,218}
+\definecolor{pedpurple}{RGB}{155,122,214}
+\definecolor{staticgray}{RGB}{88,94,102}
+\definecolor{textgray}{RGB}{38,43,50}
+
+\tikzset{
+  roadedge/.style={draw=roadedge, line width=19pt, line cap=round, line join=round},
+  roadfill/.style={draw=roadsurf, line width=17pt, line cap=round, line join=round},
+  lane/.style={draw=lanemark, line width=0.75pt, dash pattern=on 3.1pt off 2.0pt, line cap=round},
+  known/.style={draw=knownblue, line width=1.25pt, line cap=round, line join=round},
+  generated/.style={draw=genorange, line width=1.35pt, line cap=round, line join=round},
+  traj/.style={draw=knownblue!75, line width=0.65pt, -{Latex[length=1.3mm]}},
+  paneltitle/.style={font=\footnotesize, text=textgray, align=center},
+  legend/.style={font=\scriptsize, text=textgray},
+}
+
+% A shared vector lane graph.  The same paths are reused for road surfaces,
+% lane markings, known context and generated completion to keep everything aligned.
+\newcommand{\mainroad}{(-0.35,1.86) .. controls (0.80,1.88) and (2.75,1.82) .. (4.55,2.05)}
+\newcommand{\verticalroad}{(2.10,-0.35) .. controls (2.06,0.70) and (2.13,2.25) .. (2.28,3.85)}
+\newcommand{\southwestroad}{(0.05,0.38) .. controls (0.78,0.86) and (1.45,1.28) .. (2.08,1.85)}
+\newcommand{\northeastroad}{(2.13,1.87) .. controls (2.70,2.42) and (3.40,2.86) .. (4.45,3.36)}
+\newcommand{\southeastroad}{(2.12,1.82) .. controls (2.86,1.34) and (3.50,1.08) .. (4.55,0.74)}
+
+\newcommand{\panelstart}[2]{
+  \begin{scope}[shift={(#1,#2)}]
+    \fill[mapbg] (0,0) rectangle (4.2,3.45);
+    \draw[roadedge!80, line width=0.35pt] (0,0) rectangle (4.2,3.45);
+    \clip (0.02,0.02) rectangle (4.18,3.43);
+}
+\newcommand{\panelend}{\end{scope}}
+
+\newcommand{\drawroads}{
+  \foreach \p in {\mainroad,\verticalroad,\southwestroad,\northeastroad,\southeastroad}{
+    \draw[roadedge] \p;
+  }
+  \foreach \p in {\mainroad,\verticalroad,\southwestroad,\northeastroad,\southeastroad}{
+    \draw[roadfill] \p;
+  }
+  \foreach \p in {\mainroad,\verticalroad,\southwestroad,\northeastroad,\southeastroad}{
+    \draw[lane] \p;
+  }
+}
+
+\newcommand{\drawlanegraph}[1]{
+  \foreach \p in {\mainroad,\verticalroad,\southwestroad,\northeastroad,\southeastroad}{
+    \draw[#1] \p;
+  }
+}
+
+\newcommand{\drawgeneratedinmask}{
+  \begin{scope}
+    \clip (1.34,1.05) rectangle (2.88,2.62);
+    \draw[generated] \mainroad;
+    \draw[generated] \verticalroad;
+    \draw[generated] \southwestroad;
+    \draw[generated] \northeastroad;
+    \draw[generated] \southeastroad;
+  \end{scope}
+}
+
+\newcommand{\maskbox}[1]{
+  \fill[mapbg, opacity=#1] (1.34,1.05) rectangle (2.88,2.62);
+  \draw[genorange, dashed, line width=0.7pt] (1.34,1.05) rectangle (2.88,2.62);
+}
+
+\newcommand{\vehicle}[4]{
+  \begin{scope}[shift={(#1,#2)}, rotate=#3]
+    \draw[black, line width=0.28pt, rounded corners=0.9pt, fill=#4]
+      (-0.19,-0.39) rectangle (0.19,0.39);
+    \draw[staticgray!65, line width=0.45pt] (-0.13,0.08) -- (0.13,0.18);
+  \end{scope}
+}
+
+\newcommand{\pedestrian}[2]{
+  \begin{scope}[shift={(#1,#2)}, rotate=15]
+    \draw[black, line width=0.22pt, rounded corners=0.6pt, fill=pedpurple]
+      (-0.075,-0.105) rectangle (0.075,0.105);
+    \draw[staticgray!65, line width=0.42pt] (0.09,0) -- (0.24,0.03);
+  \end{scope}
+}
+
+\newcommand{\agentsA}{
+  \vehicle{1.93}{1.20}{-7}{egored}
+  \vehicle{0.92}{1.86}{88}{agentblue}
+  \vehicle{2.94}{2.00}{85}{agentblue}
+  \vehicle{2.20}{2.96}{-5}{agentblue}
+  \vehicle{0.76}{0.86}{-54}{agentblue}
+  \pedestrian{0.78}{2.58}
+  \pedestrian{3.40}{2.82}
+  \pedestrian{3.20}{1.10}
+}
+
+\newcommand{\trajectories}{
+  \draw[traj] (1.76,0.42) .. controls (1.98,0.76) and (2.05,1.06) .. (2.08,1.38);
+  \draw[traj, draw=agentblue!80] (0.34,1.84) .. controls (0.92,1.88) and (1.47,1.86) .. (2.02,1.84);
+  \draw[traj, draw=staticgray!70] (2.25,3.26) .. controls (2.19,2.88) and (2.16,2.50) .. (2.13,2.18);
+}
+
+\begin{document}
+\begin{tikzpicture}[font=\small]
+  % Legend
+  \begin{scope}[shift={(3.55,3.88)}]
+    \draw[known] (0,0) -- (0.50,0);
+    \node[legend, anchor=west] at (0.58,0) {已知路网};
+    \draw[generated] (1.95,0) -- (2.45,0);
+    \node[legend, anchor=west] at (2.53,0) {生成补全};
+    \draw[traj] (4.08,-0.02) -- (4.56,-0.02);
+    \node[legend, anchor=west] at (4.64,0) {轨迹};
+    \draw[black, line width=0.22pt, rounded corners=0.4pt, fill=egored] (5.40,-0.09) rectangle (5.58,0.09);
+    \node[legend, anchor=west] at (5.68,0) {主车};
+    \draw[black, line width=0.22pt, rounded corners=0.4pt, fill=agentblue] (6.52,-0.09) rectangle (6.70,0.09);
+    \node[legend, anchor=west] at (6.80,0) {车辆};
+    \draw[black, line width=0.22pt, rounded corners=0.4pt, fill=pedpurple] (7.52,-0.08) rectangle (7.64,0.08);
+    \node[legend, anchor=west] at (7.74,0) {行人};
+  \end{scope}
+
+  % (a) Abstract BEV representation
+  \panelstart{0}{0}
+    \drawroads
+    \drawlanegraph{draw=lanemark!80, line width=0.85pt, line cap=round}
+    \trajectories
+    \agentsA
+  \panelend
+  \node[paneltitle] at (2.10,-0.28) {(a) 抽象驾驶场景表示};
+
+  % (b) Masked context
+  \panelstart{4.55}{0}
+    \drawroads
+    \drawlanegraph{known}
+    \agentsA
+    \maskbox{0.97}
+    \node[legend, text=genorange!85!black] at (2.11,1.84) {局部掩码};
+  \panelend
+  \node[paneltitle] at (6.65,-0.28) {(b) 掩码条件输入};
+
+  % (c) Completed lane graph
+  \panelstart{9.10}{0}
+    \drawroads
+    \drawlanegraph{known}
+    \maskbox{0.58}
+    \drawgeneratedinmask
+    \vehicle{1.93}{1.20}{-7}{egored}
+    \vehicle{2.94}{2.00}{85}{agentblue}
+    \pedestrian{3.20}{1.10}
+  \panelend
+  \node[paneltitle] at (11.20,-0.28) {(c) 生成式路网补全};
+
+  % (d) Simulation-ready scene
+  \panelstart{13.65}{0}
+    \drawroads
+    \drawlanegraph{draw=lanemark!80, line width=0.85pt, line cap=round}
+    \drawgeneratedinmask
+    \trajectories
+    \agentsA
+    \vehicle{3.68}{0.86}{-70}{agentblue}
+    \pedestrian{0.58}{2.38}
+  \panelend
+  \node[paneltitle] at (15.75,-0.28) {(d) 仿真评测场景};
+\end{tikzpicture}
+\end{document}
